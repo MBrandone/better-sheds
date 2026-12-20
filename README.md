@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rehearsal Room 🎸
 
-## Getting Started
+A mobile-first web app that helps a band **listen back to rehearsal recordings** and leave **time-stamped feedback** for each other.
 
-First, run the development server:
+- Upload a phone recording and file it under a song from the repertoire
+- See every version of a song by date
+- Comment on the whole take or on an exact moment; comments show as markers on the waveform
+
+📄 **[Product requirements](docs/PRD.md)** · 🧱 **[Tech stack & free-tier plan](docs/TECH_STACK.md)**
+
+## Status
+
+Milestone **M0 — Foundations**:
+- Next.js + TypeScript + Tailwind app (installable PWA manifest)
+- Database schema with row-level security: `supabase/migrations/0001_init.sql`
+- Waveform player with time-anchored comments: `src/components/RecordingReview.tsx`
+- Backend-free demo at **`/demo`**: pick any audio file and try commenting
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000, then open /demo
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The `/demo` page needs no backend. For the full app:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Supabase**: create a free project at supabase.com, then run `supabase/migrations/0001_init.sql` in the SQL editor (or `npx supabase db push`). Enable the Email and Google providers under Authentication.
+2. **Cloudflare R2**: create a bucket `recordings`, create an API token with Object Read & Write, and add a CORS rule that allows `PUT` and `GET` from your app's origin.
+3. Copy `.env.example` to `.env.local` and fill in the values.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project layout
 
-## Learn More
+```
+docs/                      PRD and tech stack
+supabase/migrations/       SQL schema + RLS policies
+src/app/                   Next.js routes (App Router)
+src/components/            UI components (RecordingReview = player + comments)
+src/lib/supabase/          Supabase clients (browser / server)
+src/lib/storage/r2.ts      Presigned upload/download URLs for Cloudflare R2
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command | |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
