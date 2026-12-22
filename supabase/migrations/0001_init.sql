@@ -48,7 +48,7 @@ create index recordings_song_idx on public.recordings (song_id, recorded_on desc
 -- ---------------------------------------------------------------------------
 -- Listens — how much of a recording each person has actually heard.
 -- A recording counts as "listened" once heard_seconds >= 90 % of its duration;
--- only then may that person comment on it.
+-- only then may that person comment on it as a whole.
 -- ---------------------------------------------------------------------------
 create table public.listens (
   recording_id     uuid not null references public.recordings (id) on delete cascade,
@@ -75,20 +75,31 @@ create table public.comments (
 
 create index comments_recording_idx on public.comments (recording_id, timestamp_seconds nulls first);
 
--- Rule: you can only comment on a recording you have listened to.
+-- Rule: a comment on the WHOLE recording requires having listened to it.
+-- Comments at a moment (timestamp_seconds set) are always allowed.
+-- A reply follows its parent: replying to a whole-recording comment also requires listening.
 -- Enforced here as well as in the app, so it can't be bypassed.
 create or replace function public.check_listened_before_comment()
 returns trigger
 language plpgsql
 as $$
+declare
+  v_is_whole boolean;
 begin
-  if not exists (
+  if new.parent_id is null then
+    v_is_whole := new.timestamp_seconds is null;
+  else
+    select p.timestamp_seconds is null into v_is_whole
+    from public.comments p where p.id = new.parent_id;
+  end if;
+
+  if v_is_whole and not exists (
     select 1 from public.listens
     where recording_id = new.recording_id
       and person_id = new.author_id
       and completed_at is not null
   ) then
-    raise exception 'Listen to the whole recording before commenting'
+    raise exception 'Listen to the whole recording before commenting on it as a whole'
       using errcode = 'check_violation';
   end if;
   return new;

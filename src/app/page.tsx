@@ -8,7 +8,7 @@ export default function Home() {
         <h1 className="text-4xl font-bold leading-tight">Hear what you played. Fix it next time.</h1>
         <p className="text-lg text-zinc-400">
           Drop in the phone recording from tonight&apos;s rehearsal, file it under the song, and let the band
-          leave notes on the exact moments that need work, once they&apos;ve listened.
+          leave notes on the exact moments that need work.
         </p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">

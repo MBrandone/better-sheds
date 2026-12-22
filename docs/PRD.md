@@ -2,11 +2,12 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.2 |
+| **Status** | Draft v0.3 |
 | **Last updated** | 2026-12-22 |
 | **Platform** | Web app, mobile-first, can be added to the phone's home screen (iOS & Android) |
 
-**Changes in v0.2:** no login (access by URL), audio stored in Supabase Storage, no live updates, no notifications or emails, no archiving, one recording = one song, and you must listen to a recording before commenting on it.
+**Changes in v0.3:** comments at a moment are allowed at any time. Only comments on the whole recording require a full listen.
+**Changes in v0.2:** no login (access by URL), audio stored in Supabase Storage, no live updates, no notifications or emails, no archiving, one recording = one song.
 
 ---
 
@@ -21,7 +22,7 @@ As a result we repeat the same mistakes from one rehearsal to the next, and we c
 Make listening back to rehearsals a **habit** for every band member by making it:
 
 1. **Effortless to share.** Upload the phone recording of a song in under 30 seconds and file it under that song.
-2. **Worth listening to.** Feedback only comes from people who actually listened to the whole take.
+2. **Worth listening to.** Feedback on a take as a whole only comes from people who actually listened to all of it.
 3. **Precise.** Comment on the whole take or on an exact moment.
 4. **Easy to follow progress.** See every version of a song by date.
 
@@ -63,15 +64,15 @@ One small group: a band of about 3–6 people, all equal. There are no roles and
 - C2. Playback continues with the phone screen locked (standard audio element and Media Session API).
 - C3. The app tracks **how much of the recording each person has actually heard**. Skipping ahead doesn't count, and replaying the same part doesn't count twice.
 - C4. A recording counts as **listened** once the person has heard **≥ 90 %** of it. That is saved, so it stays true on later visits from the same person.
+- C5. Recordings that I haven't listened to show as "To listen" (B5), even if I left moment comments on them.
 
 #### D. Comments (core feature)
-- D1. **You can only comment on a recording you have listened to** (rule C4). Until then, the comment box is replaced by a progress bar: "Listen to the whole recording to unlock comments (63 % heard)". The rule is also enforced in the database.
-- D2. Comment **on the whole recording**.
-- D3. Comment **at a specific moment**. The timestamp is captured when the user starts typing, so it doesn't drift while they write.
+- D1. Comment **at a specific moment**, **at any time**, even during the first listen. The timestamp is captured when the user starts typing, so it doesn't drift while they write. This is the default type of comment.
+- D2. Comment **on the whole recording**, **only once you have listened to it** (rule C4). Until then, the "whole recording" option is locked and a progress bar shows: "Listen to the whole recording to comment on it as a whole (63 % heard)". The rule is also enforced in the database.
 - D4. Time-anchored comments appear as **markers on the waveform**. Tapping a marker or a comment's timestamp jumps playback there.
 - D5. Comments show the author, when they were posted, and (for timed comments) the moment in the track, sorted by position in the track.
 - D6. Authors can edit or delete their own comments.
-- D7. Reply to a comment (one level). The listen rule applies to replies too.
+- D7. Reply to a comment (one level). A reply follows its parent: replying to a moment comment is always possible, and replying to a whole-recording comment requires a full listen.
 - D8. **No live updates:** new recordings and comments appear when the page is reloaded (pull to refresh).
 
 #### E. Access (kept deliberately minimal)
@@ -107,9 +108,9 @@ One small group: a band of about 3–6 people, all equal. There are no roles and
 
 **Listen, then give feedback**
 1. Open the app and see "To listen: 3 recordings".
-2. Tap a recording. The waveform shows the band's existing comment markers, and the comment box is locked.
-3. Listen to the whole song. The progress bar fills, and at 90 % the comment box unlocks.
-4. Tap the waveform where the problem was, or a bandmate's marker, and comment "at 2:13".
+2. Tap a recording. The waveform shows the band's existing comment markers. Press Play.
+3. Hear a problem and start typing: the comment is stamped "at 2:13" and posted, without stopping the listen.
+4. Keep listening to the end. At 90 % heard, the "whole recording" option unlocks: "Great energy, but we rushed the last chorus."
 
 **Track a song's progress**
 1. Open Songs, then *Song title*, to see versions: Dec 18, Dec 11, Nov 27, and so on.
@@ -129,19 +130,18 @@ One small group: a band of about 3–6 people, all equal. There are no roles and
 
 `people(name)` · `songs(title)` · `recordings(song, recorded_on, storage_path, duration)` · `listens(recording, person, heard_seconds, completed_at)` · `comments(recording, author, body, timestamp_seconds | null, parent_id)`
 
-The full SQL, including the "listen before commenting" rule, is in `supabase/migrations/0001_init.sql`.
+The full SQL, including the "listen before commenting on the whole recording" rule, is in `supabase/migrations/0001_init.sql`.
 
 ## 8. Open questions
 
-1. **Timed comments on the first listen.** With rule D1, nobody can write "at 2:13" *during* their first listen. They have to listen to the end, then go back. Is that acceptable? An alternative is to let people take private draft notes while listening and post them automatically once they reach 90 %. Nothing would be visible before a full listen.
-2. **Should bandmates' comments be hidden until you have listened?** This would make your opinion independent of theirs. Today they are visible from the start.
-3. Is a 90 % threshold right, or should it be 100 %? Phone recordings often end with a few seconds of noise.
+1. **Should bandmates' comments be hidden until you have listened?** This would make your opinion independent of theirs. Today they are visible from the start.
+2. Is a 90 % threshold right, or should it be 100 %? Phone recordings often end with a few seconds of noise.
 
 ## 9. Milestones
 
 | # | Milestone | Content |
 |---|---|---|
-| M0 | Foundations ✅ | Repo, Next.js app, DB schema, waveform player with comments and the listen-to-unlock rule (demo page, no backend) |
+| M0 | Foundations ✅ | Repo, Next.js app, DB schema, waveform player with comments and the listen rule for whole-recording comments (demo page, no backend) |
 | M1 | Songs & upload | "Who are you?" picker, repertoire, upload to Supabase Storage, song page with versions |
 | M2 | Listen & comment | Recording page connected to the DB, listen tracking saved, comments saved, "To listen" home page |
 | M3 | Polish & ship | Lock-screen controls, home-screen install, deploy to Vercel, onboard the band |

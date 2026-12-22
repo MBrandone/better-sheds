@@ -15,7 +15,7 @@ type Props = {
   comments: Comment[];
   /** True if this person already listened to the recording on a previous visit. */
   alreadyListened: boolean;
-  /** Called once, when this person has heard enough of the recording to comment. */
+  /** Called once, when this person has heard enough of the recording to comment on it as a whole. */
   onListened?: (heardSeconds: number) => void | Promise<void>;
   onAddComment: (comment: NewComment) => void | Promise<void>;
 };
@@ -26,8 +26,9 @@ const MARKER_COLOR = "rgba(250, 204, 21, 0.9)"; // amber-400
  * Waveform player + comments for one recording.
  * - Time-anchored comments show as markers on the waveform; tap one to jump there.
  * - New comments default to "at the current position"; untick to comment on the whole take.
- * - Commenting unlocks only after the person has actually heard ≥ 90 % of the recording
- *   (seeking ahead doesn't count). The database enforces the same rule.
+ * - Comments at a moment are always allowed. A comment on the whole recording unlocks
+ *   only after the person has actually heard ≥ 90 % of it (seeking ahead doesn't count).
+ *   The database enforces the same rule.
  */
 export function RecordingReview({ audioUrl, comments, alreadyListened, onListened, onAddComment }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -49,7 +50,8 @@ export function RecordingReview({ audioUrl, comments, alreadyListened, onListene
   const [submitting, setSubmitting] = useState(false);
   const [heardPercent, setHeardPercent] = useState(0);
   const [listenedNow, setListenedNow] = useState(false);
-  const canComment = alreadyListened || listenedNow;
+  const canCommentWhole = alreadyListened || listenedNow;
+  const isTimed = anchorToTime || !canCommentWhole;
 
   // Create / destroy the player when the audio changes.
   useEffect(() => {
@@ -163,7 +165,7 @@ export function RecordingReview({ audioUrl, comments, alreadyListened, onListene
     try {
       await onAddComment({
         body,
-        timestamp_seconds: anchorToTime ? (anchorTime ?? currentTime) : null,
+        timestamp_seconds: isTimed ? (anchorTime ?? currentTime) : null,
       });
       setDraft("");
       setAnchorTime(null);
@@ -200,43 +202,47 @@ export function RecordingReview({ audioUrl, comments, alreadyListened, onListene
         </div>
       </div>
 
-      {!canComment && (
-        <div className="flex flex-col gap-2 rounded-xl border border-zinc-800 p-4">
-          <p className="text-sm text-zinc-300">
-            🎧 Listen to the whole recording to unlock comments.
-          </p>
-          <div className="h-2 overflow-hidden rounded-full bg-zinc-800" role="progressbar" aria-label="Heard" aria-valuenow={heardPercent} aria-valuemin={0} aria-valuemax={100}>
-            <div
-              className="h-full rounded-full bg-orange-500 transition-[width]"
-              style={{ width: `${Math.min(100, (heardPercent / (LISTEN_THRESHOLD * 100)) * 100)}%` }}
+      <form onSubmit={submit} className="flex flex-col gap-2">
+        <textarea
+          value={draft}
+          onChange={(e) => onDraftChange(e.target.value)}
+          placeholder="What did you hear? e.g. “Drums rush into the chorus”"
+          rows={2}
+          className="w-full resize-none rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-zinc-100 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
+        />
+        <div className="flex items-center justify-between gap-2">
+          <label className="flex items-center gap-2 text-sm text-zinc-300">
+            <input
+              type="checkbox"
+              checked={isTimed}
+              disabled={!canCommentWhole}
+              onChange={(e) => setAnchorToTime(e.target.checked)}
+              className="h-4 w-4 accent-orange-500 disabled:opacity-60"
+              aria-label="Comment at this moment"
             />
-          </div>
-          <p className="text-xs text-zinc-500">
-            {heardPercent}% heard · {Math.round(LISTEN_THRESHOLD * 100)}% needed · skipping ahead doesn&apos;t count
-          </p>
+            {isTimed ? `At ${formatTime(anchorTime ?? currentTime)}` : "Whole recording"}
+          </label>
+          <button type="submit" disabled={!draft.trim() || submitting} className="rounded-xl bg-orange-500 px-4 py-2 font-semibold text-zinc-950 disabled:opacity-40">
+            Comment
+          </button>
         </div>
-      )}
-
-      {canComment && (
-        <form onSubmit={submit} className="flex flex-col gap-2">
-          <textarea
-            value={draft}
-            onChange={(e) => onDraftChange(e.target.value)}
-            placeholder="What did you hear? e.g. “Drums rush into the chorus”"
-            rows={2}
-            className="w-full resize-none rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-zinc-100 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
-          />
-          <div className="flex items-center justify-between gap-2">
-            <label className="flex items-center gap-2 text-sm text-zinc-300">
-              <input type="checkbox" checked={anchorToTime} onChange={(e) => setAnchorToTime(e.target.checked)} className="h-4 w-4 accent-orange-500" />
-              {anchorToTime ? `At ${formatTime(anchorTime ?? currentTime)}` : "Whole recording"}
-            </label>
-            <button type="submit" disabled={!draft.trim() || submitting} className="rounded-xl bg-orange-500 px-4 py-2 font-semibold text-zinc-950 disabled:opacity-40">
-              Comment
-            </button>
+        {!canCommentWhole && (
+          <div className="mt-1 flex flex-col gap-2 rounded-xl border border-zinc-800 p-3">
+            <p className="text-sm text-zinc-400">
+              🔒 Listen to the whole recording to comment on it as a whole.
+            </p>
+            <div className="h-1.5 overflow-hidden rounded-full bg-zinc-800" role="progressbar" aria-label="Heard" aria-valuenow={heardPercent} aria-valuemin={0} aria-valuemax={100}>
+              <div
+                className="h-full rounded-full bg-orange-500 transition-[width]"
+                style={{ width: `${Math.min(100, (heardPercent / (LISTEN_THRESHOLD * 100)) * 100)}%` }}
+              />
+            </div>
+            <p className="text-xs text-zinc-500">
+              {heardPercent}% heard · {Math.round(LISTEN_THRESHOLD * 100)}% needed · skipping ahead doesn&apos;t count
+            </p>
           </div>
-        </form>
-      )}
+        )}
+      </form>
 
       {general.length > 0 && (
         <section>

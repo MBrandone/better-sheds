@@ -4,7 +4,7 @@ A mobile-first web app that helps a band **listen back to rehearsal recordings**
 
 - Upload a phone recording and file it under a song from the repertoire
 - See every version of a song by date
-- Comment on the whole take or on an exact moment, once you've listened to it; comments show as markers on the waveform
+- Comment on an exact moment at any time (markers on the waveform), or on the whole take once you've listened to it
 - No login: share the URL with your bandmates
 
 📄 **[Product requirements](docs/PRD.md)** · 🧱 **[Tech stack & free-tier plan](docs/TECH_STACK.md)**
@@ -13,9 +13,9 @@ A mobile-first web app that helps a band **listen back to rehearsal recordings**
 
 Milestone **M0 — Foundations**:
 - Next.js + TypeScript + Tailwind app (installable PWA manifest)
-- Database schema (with the listen-before-commenting rule) and the private audio bucket: `supabase/migrations/0001_init.sql`
-- Waveform player with time-anchored comments, unlocked after a full listen: `src/components/RecordingReview.tsx`
-- Backend-free demo at **`/demo`**: pick any audio file, listen, then comment
+- Database schema (with the listen rule for whole-take comments) and the private audio bucket: `supabase/migrations/0001_init.sql`
+- Waveform player with time-anchored comments; whole-take comments unlock after a full listen: `src/components/RecordingReview.tsx`
+- Backend-free demo at **`/demo`**: pick any audio file and try both kinds of comments
 
 ## Getting started
 
