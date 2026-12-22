@@ -1,4 +1,4 @@
-# Rehearsal Room 🎸
+# Better Sheds 🎸
 
 A mobile-first web app that helps a band **listen back to rehearsal recordings** and leave **time-stamped feedback** for each other.
 

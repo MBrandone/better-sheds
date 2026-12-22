@@ -4,7 +4,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-8 px-6 py-16">
       <div className="flex flex-col gap-3">
-        <p className="text-sm font-semibold uppercase tracking-widest text-orange-500">Rehearsal Room</p>
+        <p className="text-sm font-semibold uppercase tracking-widest text-orange-500">Better Sheds</p>
         <h1 className="text-4xl font-bold leading-tight">Hear what you played. Fix it next time.</h1>
         <p className="text-lg text-zinc-400">
           Drop in the phone recording from tonight&apos;s rehearsal, file it under the song, and let the band

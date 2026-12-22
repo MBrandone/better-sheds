@@ -1,4 +1,4 @@
-# Rehearsal Room — Product Requirements Document
+# Better Sheds — Product Requirements Document
 
 | | |
 |---|---|

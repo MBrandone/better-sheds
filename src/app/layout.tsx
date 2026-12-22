@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Rehearsal Room",
+  title: "Better Sheds",
   description: "Listen back to your rehearsals and comment on the moments that matter.",
-  appleWebApp: { capable: true, title: "Rehearsal Room", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Better Sheds", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
