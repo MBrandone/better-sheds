@@ -1,9 +1,13 @@
 // Hand-written for now. Once the Supabase project exists, replace with
 // `npx supabase gen types typescript --project-id <id> > src/lib/database.types.ts`.
 
+export type Person = {
+  id: string;
+  name: string;
+};
+
 export type Song = {
   id: string;
-  band_id: string;
   title: string;
   notes: string | null;
   archived: boolean;
@@ -12,12 +16,11 @@ export type Song = {
 
 export type Recording = {
   id: string;
-  band_id: string;
   song_id: string;
   uploaded_by: string | null;
   recorded_on: string; // YYYY-MM-DD
   label: string | null;
-  storage_key: string;
+  storage_path: string;
   mime_type: string;
   size_bytes: number;
   duration_seconds: number | null;
@@ -27,12 +30,11 @@ export type Recording = {
 export type Comment = {
   id: string;
   recording_id: string;
-  author_id: string | null;
+  author_id: string;
   author_name?: string;
   parent_id: string | null;
   body: string;
   /** null = comment about the whole recording */
   timestamp_seconds: number | null;
-  resolved: boolean;
   created_at: string;
 };

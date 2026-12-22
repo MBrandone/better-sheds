@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   title: "Better Sheds",
   description: "Listen back to your rehearsals and comment on the moments that matter.",
   appleWebApp: { capable: true, title: "Better Sheds", statusBarStyle: "black-translucent" },
+  // Private app shared by URL only: keep it out of search engines.
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

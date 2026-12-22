@@ -5,13 +5,18 @@ import WaveSurfer from "wavesurfer.js";
 import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.js";
 import type { Comment } from "@/lib/types";
 import { formatTime } from "@/lib/format";
+import { LISTEN_THRESHOLD, ListenCoverage } from "@/lib/listening";
 
 type NewComment = { body: string; timestamp_seconds: number | null };
 
 type Props = {
-  /** Playable URL: a presigned R2 URL in production, an object URL in the demo. */
+  /** Playable URL: a signed Supabase Storage URL in production, an object URL in the demo. */
   audioUrl: string;
   comments: Comment[];
+  /** True if this person already listened to the recording on a previous visit. */
+  alreadyListened: boolean;
+  /** Called once, when this person has heard enough of the recording to comment. */
+  onListened?: (heardSeconds: number) => void | Promise<void>;
   onAddComment: (comment: NewComment) => void | Promise<void>;
 };
 
@@ -21,11 +26,18 @@ const MARKER_COLOR = "rgba(250, 204, 21, 0.9)"; // amber-400
  * Waveform player + comments for one recording.
  * - Time-anchored comments show as markers on the waveform; tap one to jump there.
  * - New comments default to "at the current position"; untick to comment on the whole take.
+ * - Commenting unlocks only after the person has actually heard ≥ 90 % of the recording
+ *   (seeking ahead doesn't count). The database enforces the same rule.
  */
-export function RecordingReview({ audioUrl, comments, onAddComment }: Props) {
+export function RecordingReview({ audioUrl, comments, alreadyListened, onListened, onAddComment }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WaveSurfer | null>(null);
   const regionsRef = useRef<ReturnType<typeof RegionsPlugin.create> | null>(null);
+  const coverageRef = useRef<ListenCoverage | null>(null);
+  const onListenedRef = useRef(onListened);
+  useEffect(() => {
+    onListenedRef.current = onListened;
+  }, [onListened]);
 
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -35,6 +47,9 @@ export function RecordingReview({ audioUrl, comments, onAddComment }: Props) {
   const [anchorToTime, setAnchorToTime] = useState(true);
   const [anchorTime, setAnchorTime] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [heardPercent, setHeardPercent] = useState(0);
+  const [listenedNow, setListenedNow] = useState(false);
+  const canComment = alreadyListened || listenedNow;
 
   // Create / destroy the player when the audio changes.
   useEffect(() => {
@@ -57,15 +72,35 @@ export function RecordingReview({ audioUrl, comments, onAddComment }: Props) {
     wsRef.current = ws;
     regionsRef.current = regions;
     setReady(false);
+    setHeardPercent(0);
+    setListenedNow(false);
+    let listenedReported = false;
 
     const unsubs = [
       ws.on("ready", (d) => {
+        coverageRef.current = new ListenCoverage(d);
         setDuration(d);
         setReady(true);
       }),
-      ws.on("timeupdate", (t) => setCurrentTime(t)),
+      ws.on("timeupdate", (t) => {
+        setCurrentTime(t);
+        const coverage = coverageRef.current;
+        if (!coverage || !ws.isPlaying()) return;
+        coverage.update(t);
+        setHeardPercent(Math.floor(coverage.ratio * 100));
+        if (coverage.complete && !listenedReported) {
+          listenedReported = true;
+          setListenedNow(true);
+          void onListenedRef.current?.(coverage.heardSeconds);
+        }
+      }),
+      // A jump in time is not listening: restart continuous tracking.
+      ws.on("seeking", () => coverageRef.current?.reset()),
       ws.on("play", () => setPlaying(true)),
-      ws.on("pause", () => setPlaying(false)),
+      ws.on("pause", () => {
+        setPlaying(false);
+        coverageRef.current?.reset();
+      }),
       regions.on("region-clicked", (region, e) => {
         e.stopPropagation();
         ws.setTime(region.start);
@@ -165,24 +200,43 @@ export function RecordingReview({ audioUrl, comments, onAddComment }: Props) {
         </div>
       </div>
 
-      <form onSubmit={submit} className="flex flex-col gap-2">
-        <textarea
-          value={draft}
-          onChange={(e) => onDraftChange(e.target.value)}
-          placeholder="What did you hear? e.g. “Drums rush into the chorus”"
-          rows={2}
-          className="w-full resize-none rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-zinc-100 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
-        />
-        <div className="flex items-center justify-between gap-2">
-          <label className="flex items-center gap-2 text-sm text-zinc-300">
-            <input type="checkbox" checked={anchorToTime} onChange={(e) => setAnchorToTime(e.target.checked)} className="h-4 w-4 accent-orange-500" />
-            {anchorToTime ? `At ${formatTime(anchorTime ?? currentTime)}` : "Whole recording"}
-          </label>
-          <button type="submit" disabled={!draft.trim() || submitting} className="rounded-xl bg-orange-500 px-4 py-2 font-semibold text-zinc-950 disabled:opacity-40">
-            Comment
-          </button>
+      {!canComment && (
+        <div className="flex flex-col gap-2 rounded-xl border border-zinc-800 p-4">
+          <p className="text-sm text-zinc-300">
+            🎧 Listen to the whole recording to unlock comments.
+          </p>
+          <div className="h-2 overflow-hidden rounded-full bg-zinc-800" role="progressbar" aria-label="Heard" aria-valuenow={heardPercent} aria-valuemin={0} aria-valuemax={100}>
+            <div
+              className="h-full rounded-full bg-orange-500 transition-[width]"
+              style={{ width: `${Math.min(100, (heardPercent / (LISTEN_THRESHOLD * 100)) * 100)}%` }}
+            />
+          </div>
+          <p className="text-xs text-zinc-500">
+            {heardPercent}% heard · {Math.round(LISTEN_THRESHOLD * 100)}% needed · skipping ahead doesn&apos;t count
+          </p>
         </div>
-      </form>
+      )}
+
+      {canComment && (
+        <form onSubmit={submit} className="flex flex-col gap-2">
+          <textarea
+            value={draft}
+            onChange={(e) => onDraftChange(e.target.value)}
+            placeholder="What did you hear? e.g. “Drums rush into the chorus”"
+            rows={2}
+            className="w-full resize-none rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-zinc-100 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
+          />
+          <div className="flex items-center justify-between gap-2">
+            <label className="flex items-center gap-2 text-sm text-zinc-300">
+              <input type="checkbox" checked={anchorToTime} onChange={(e) => setAnchorToTime(e.target.checked)} className="h-4 w-4 accent-orange-500" />
+              {anchorToTime ? `At ${formatTime(anchorTime ?? currentTime)}` : "Whole recording"}
+            </label>
+            <button type="submit" disabled={!draft.trim() || submitting} className="rounded-xl bg-orange-500 px-4 py-2 font-semibold text-zinc-950 disabled:opacity-40">
+              Comment
+            </button>
+          </div>
+        </form>
+      )}
 
       {general.length > 0 && (
         <section>

@@ -36,18 +36,18 @@ export default function DemoPage() {
         <RecordingReview
           audioUrl={url}
           comments={comments}
+          alreadyListened={false}
           onAddComment={({ body, timestamp_seconds }) =>
             setComments((prev) => [
               ...prev,
               {
                 id: crypto.randomUUID(),
                 recording_id: "demo",
-                author_id: null,
+                author_id: "demo-user",
                 author_name: "You",
                 parent_id: null,
                 body,
                 timestamp_seconds,
-                resolved: false,
                 created_at: new Date().toISOString(),
               },
             ])

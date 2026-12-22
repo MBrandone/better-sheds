@@ -4,7 +4,8 @@ A mobile-first web app that helps a band **listen back to rehearsal recordings**
 
 - Upload a phone recording and file it under a song from the repertoire
 - See every version of a song by date
-- Comment on the whole take or on an exact moment; comments show as markers on the waveform
+- Comment on the whole take or on an exact moment, once you've listened to it; comments show as markers on the waveform
+- No login: share the URL with your bandmates
 
 📄 **[Product requirements](docs/PRD.md)** · 🧱 **[Tech stack & free-tier plan](docs/TECH_STACK.md)**
 
@@ -12,9 +13,9 @@ A mobile-first web app that helps a band **listen back to rehearsal recordings**
 
 Milestone **M0 — Foundations**:
 - Next.js + TypeScript + Tailwind app (installable PWA manifest)
-- Database schema with row-level security: `supabase/migrations/0001_init.sql`
-- Waveform player with time-anchored comments: `src/components/RecordingReview.tsx`
-- Backend-free demo at **`/demo`**: pick any audio file and try commenting
+- Database schema (with the listen-before-commenting rule) and the private audio bucket: `supabase/migrations/0001_init.sql`
+- Waveform player with time-anchored comments, unlocked after a full listen: `src/components/RecordingReview.tsx`
+- Backend-free demo at **`/demo`**: pick any audio file, listen, then comment
 
 ## Getting started
 
@@ -25,9 +26,8 @@ npm run dev          # http://localhost:3000, then open /demo
 
 The `/demo` page needs no backend. For the full app:
 
-1. **Supabase**: create a free project at supabase.com, then run `supabase/migrations/0001_init.sql` in the SQL editor (or `npx supabase db push`). Enable the Email and Google providers under Authentication.
-2. **Cloudflare R2**: create a bucket `recordings`, create an API token with Object Read & Write, and add a CORS rule that allows `PUT` and `GET` from your app's origin.
-3. Copy `.env.example` to `.env.local` and fill in the values.
+1. **Supabase**: create a free project at supabase.com, then run `supabase/migrations/0001_init.sql` in the SQL editor (or `npx supabase db push`). This creates the tables and the private `recordings` storage bucket.
+2. Copy `.env.example` to `.env.local` and fill in the project URL, publishable key and secret key (Project Settings → API Keys).
 
 ## Project layout
 
@@ -36,8 +36,9 @@ docs/                      PRD and tech stack
 supabase/migrations/       SQL schema + RLS policies
 src/app/                   Next.js routes (App Router)
 src/components/            UI components (RecordingReview = player + comments)
-src/lib/supabase/          Supabase clients (browser / server)
-src/lib/storage/r2.ts      Presigned upload/download URLs for Cloudflare R2
+src/lib/supabase/          Supabase clients (server with secret key / browser for uploads only)
+src/lib/storage.ts         Signed upload & playback URLs for Supabase Storage
+src/lib/listening.ts       "Has this person really heard the recording?" tracking
 ```
 
 ## Scripts
