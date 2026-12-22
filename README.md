@@ -15,7 +15,7 @@ Milestone **M0 — Foundations**:
 - Next.js + TypeScript + Tailwind app (installable PWA manifest)
 - Database schema (with the listen rule for whole-take comments) and the private audio bucket: `supabase/migrations/0001_init.sql`
 - Waveform player with time-anchored comments; whole-take comments unlock after a full listen: `src/components/RecordingReview.tsx`
-- Backend-free demo at **`/demo`**: pick any audio file and try both kinds of comments
+- Backend-free demo at **`/demo`**: opens on a bundled sample song (an original, generated instrumental) with example comments; you can also try your own file
 
 ## Getting started
 
