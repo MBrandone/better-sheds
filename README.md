@@ -4,7 +4,7 @@ A mobile-first web app that helps a band **listen back to rehearsal recordings**
 
 - Upload a phone recording and file it under a song from the repertoire
 - See every version of a song by date
-- Comment on an exact moment at any time (markers on the waveform), or on the whole take once you've listened to it
+- Comment on an exact moment at any time (markers on the waveform), or on the whole take, at any time
 - No login: share the URL with your bandmates
 
 📄 **[Product requirements](docs/PRD.md)** · 🧱 **[Tech stack & free-tier plan](docs/TECH_STACK.md)**
@@ -13,8 +13,8 @@ A mobile-first web app that helps a band **listen back to rehearsal recordings**
 
 Milestone **M0 — Foundations**:
 - Next.js + TypeScript + Tailwind app (installable PWA manifest)
-- Database schema (with the listen rule for whole-take comments) and the private audio bucket: `supabase/migrations/0001_init.sql`
-- Waveform player with time-anchored comments; whole-take comments unlock after a full listen: `src/components/RecordingReview.tsx`
+- Database schema and the private audio bucket: `supabase/migrations/`
+- Waveform player with time-anchored and whole-take comments: `src/components/RecordingReview.tsx`
 - Backend-free demo at **`/demo`**: opens on a bundled sample song (an original, generated instrumental) with example comments; you can also try your own file
 
 ## Getting started
@@ -38,7 +38,7 @@ src/app/                   Next.js routes (App Router)
 src/components/            UI components (RecordingReview = player + comments)
 src/lib/supabase/          Supabase clients (server with secret key / browser for uploads only)
 src/lib/storage.ts         Signed upload & playback URLs for Supabase Storage
-src/lib/listening.ts       "Has this person really heard the recording?" tracking
+src/lib/instruments.ts     Instruments a bandmate can pick (icons in src/components/InstrumentIcon.tsx)
 ```
 
 ## Scripts

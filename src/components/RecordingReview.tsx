@@ -5,7 +5,7 @@ import WaveSurfer from "wavesurfer.js";
 import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.js";
 import type { Comment } from "@/lib/types";
 import { formatTime } from "@/lib/format";
-import { LISTEN_THRESHOLD, ListenCoverage } from "@/lib/listening";
+import { InstrumentIcon } from "./InstrumentIcon";
 
 type NewComment = { body: string; timestamp_seconds: number | null };
 
@@ -13,9 +13,7 @@ type Props = {
   /** Playable URL: a signed Supabase Storage URL in production, an object URL in the demo. */
   audioUrl: string;
   comments: Comment[];
-  /** True if this person already listened to the recording on a previous visit. */
-  alreadyListened: boolean;
-  /** Called once, when this person has heard enough of the recording to comment on it as a whole. */
+  /** Called once, when playback reaches the point where the recording counts as listened. */
   onListened?: (heardSeconds: number) => void | Promise<void>;
   /** Throw to keep the draft and show the error's message. */
   onAddComment: (comment: NewComment) => void | Promise<void>;
@@ -23,19 +21,19 @@ type Props = {
 
 const MARKER_COLOR = "rgba(250, 204, 21, 0.9)"; // amber-400
 
+/** A recording counts as listened once playback has reached this share of it. */
+const LISTENED_AT = 0.5;
+
 /**
  * Waveform player + comments for one recording.
  * - Time-anchored comments show as markers on the waveform; tap one to jump there.
  * - New comments default to "at the current position"; untick to comment on the whole take.
- * - Comments at a moment are always allowed. A comment on the whole recording unlocks
- *   only after the person has actually heard ≥ 90 % of it (seeking ahead doesn't count).
- *   The database enforces the same rule.
+ * - Once playback reaches half of the recording, onListened is called.
  */
-export function RecordingReview({ audioUrl, comments, alreadyListened, onListened, onAddComment }: Props) {
+export function RecordingReview({ audioUrl, comments, onListened, onAddComment }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wsRef = useRef<WaveSurfer | null>(null);
   const regionsRef = useRef<ReturnType<typeof RegionsPlugin.create> | null>(null);
-  const coverageRef = useRef<ListenCoverage | null>(null);
   const onListenedRef = useRef(onListened);
   useEffect(() => {
     onListenedRef.current = onListened;
@@ -46,14 +44,10 @@ export function RecordingReview({ audioUrl, comments, alreadyListened, onListene
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [draft, setDraft] = useState("");
-  const [anchorToTime, setAnchorToTime] = useState(true);
+  const [isTimed, setIsTimed] = useState(true);
   const [anchorTime, setAnchorTime] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [heardPercent, setHeardPercent] = useState(0);
-  const [listenedNow, setListenedNow] = useState(false);
-  const canCommentWhole = alreadyListened || listenedNow;
-  const isTimed = anchorToTime || !canCommentWhole;
 
   // Create / destroy the player when the audio changes.
   useEffect(() => {
@@ -76,35 +70,23 @@ export function RecordingReview({ audioUrl, comments, alreadyListened, onListene
     wsRef.current = ws;
     regionsRef.current = regions;
     setReady(false);
-    setHeardPercent(0);
-    setListenedNow(false);
     let listenedReported = false;
 
     const unsubs = [
       ws.on("ready", (d) => {
-        coverageRef.current = new ListenCoverage(d);
         setDuration(d);
         setReady(true);
       }),
       ws.on("timeupdate", (t) => {
         setCurrentTime(t);
-        const coverage = coverageRef.current;
-        if (!coverage || !ws.isPlaying()) return;
-        coverage.update(t);
-        setHeardPercent(Math.floor(coverage.ratio * 100));
-        if (coverage.complete && !listenedReported) {
+        const d = ws.getDuration();
+        if (!listenedReported && ws.isPlaying() && d > 0 && t >= d * LISTENED_AT) {
           listenedReported = true;
-          setListenedNow(true);
-          void onListenedRef.current?.(coverage.heardSeconds);
+          void onListenedRef.current?.(t);
         }
       }),
-      // A jump in time is not listening: restart continuous tracking.
-      ws.on("seeking", () => coverageRef.current?.reset()),
       ws.on("play", () => setPlaying(true)),
-      ws.on("pause", () => {
-        setPlaying(false);
-        coverageRef.current?.reset();
-      }),
+      ws.on("pause", () => setPlaying(false)),
       regions.on("region-clicked", (region, e) => {
         e.stopPropagation();
         ws.setTime(region.start);
@@ -220,9 +202,8 @@ export function RecordingReview({ audioUrl, comments, alreadyListened, onListene
             <input
               type="checkbox"
               checked={isTimed}
-              disabled={!canCommentWhole}
-              onChange={(e) => setAnchorToTime(e.target.checked)}
-              className="h-4 w-4 accent-orange-500 disabled:opacity-60"
+              onChange={(e) => setIsTimed(e.target.checked)}
+              className="h-4 w-4 accent-orange-500"
               aria-label="Comment at this moment"
             />
             {isTimed ? `At ${formatTime(anchorTime ?? currentTime)}` : "Whole recording"}
@@ -232,22 +213,6 @@ export function RecordingReview({ audioUrl, comments, alreadyListened, onListene
           </button>
         </div>
         {submitError && <p className="text-sm text-red-400">{submitError}</p>}
-        {!canCommentWhole && (
-          <div className="mt-1 flex flex-col gap-2 rounded-xl border border-zinc-800 p-3">
-            <p className="text-sm text-zinc-400">
-              🔒 Listen to the whole recording to comment on it as a whole.
-            </p>
-            <div className="h-1.5 overflow-hidden rounded-full bg-zinc-800" role="progressbar" aria-label="Heard" aria-valuenow={heardPercent} aria-valuemin={0} aria-valuemax={100}>
-              <div
-                className="h-full rounded-full bg-orange-500 transition-[width]"
-                style={{ width: `${Math.min(100, (heardPercent / (LISTEN_THRESHOLD * 100)) * 100)}%` }}
-              />
-            </div>
-            <p className="text-xs text-zinc-500">
-              {heardPercent}% heard · {Math.round(LISTEN_THRESHOLD * 100)}% needed · skipping ahead doesn&apos;t count
-            </p>
-          </div>
-        )}
       </form>
 
       {general.length > 0 && (
@@ -284,7 +249,10 @@ function CommentItem({ comment, onSeek }: { comment: Comment; onSeek?: () => voi
         </button>
       )}
       <div className="min-w-0">
-        <p className="text-xs text-zinc-500">{comment.author_name ?? "Someone"}</p>
+        <p className="flex items-center gap-1 text-xs text-zinc-500">
+          {comment.author_instrument && <InstrumentIcon instrument={comment.author_instrument} className="h-4 w-4" />}
+          {comment.author_name ?? "Someone"}
+        </p>
         <p className="whitespace-pre-wrap break-words text-zinc-100">{comment.body}</p>
       </div>
     </li>

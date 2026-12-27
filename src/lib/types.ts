@@ -1,3 +1,5 @@
+import type { Instrument } from "@/lib/instruments";
+
 // Hand-written for now. Once the Supabase project exists, replace with
 // `npx supabase gen types typescript --project-id <id> > src/lib/database.types.ts`.
 
@@ -11,6 +13,7 @@ export type Person = {
   id: string;
   band_id: string;
   name: string;
+  instrument: Instrument | null;
 };
 
 export type Song = {
@@ -40,6 +43,7 @@ export type Comment = {
   recording_id: string;
   author_id: string;
   author_name?: string;
+  author_instrument?: Instrument | null;
   parent_id: string | null;
   body: string;
   /** null = comment about the whole recording */

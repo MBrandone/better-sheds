@@ -10,21 +10,19 @@ type Props = {
   recordingId: string;
   audioUrl: string;
   initialComments: Comment[];
-  alreadyListened: boolean;
 };
 
 /**
  * Saves listens and comments for one recording. New comments are added to the
  * list in place rather than by reloading the page, which would restart playback.
  */
-export function RecordingDiscussion({ bandSlug, recordingId, audioUrl, initialComments, alreadyListened }: Props) {
+export function RecordingDiscussion({ bandSlug, recordingId, audioUrl, initialComments }: Props) {
   const [comments, setComments] = useState(initialComments);
 
   return (
     <RecordingReview
       audioUrl={audioUrl}
       comments={comments}
-      alreadyListened={alreadyListened}
       onListened={(heardSeconds) => markListened(bandSlug, recordingId, heardSeconds)}
       onAddComment={async (input) => {
         const result = await addComment(bandSlug, recordingId, input);

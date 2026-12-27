@@ -7,7 +7,7 @@ The goals are TypeScript end to end, mainstream tools, as few services as possib
 | Framework | **Next.js (App Router) + React + TypeScript** | The most common full-stack TS framework. UI and server code (Server Components, Server Actions) run on Node.js in one repo. |
 | Styling | **Tailwind CSS** | Fast, mobile-first, no design system needed up front. |
 | Mobile | **Web app that can be added to the home screen** (web manifest + Media Session API) | One codebase for desktop and phone, with no App Store. |
-| Database | **Supabase Postgres** | Real Postgres. The "listen before commenting on the whole recording" rule is enforced by a trigger. |
+| Database | **Supabase Postgres** | Real Postgres. |
 | Audio storage | **Supabase Storage** (private bucket) | Same service as the database: one account, one dashboard, one key. The phone uploads directly to Supabase with a signed upload URL, so files don't go through our server. Playback uses short-lived signed URLs. |
 | Access | **None (shared URL)** | The browser never talks to the database. The Next.js server does, with the secret key. The tables have row-level security enabled and no public policies, so the public key alone can't read anything. |
 | Waveform | **wavesurfer.js** + Regions plugin | The standard open-source waveform player. Comment markers are regions. |

@@ -1,4 +1,5 @@
 import "server-only";
+import type { Instrument } from "@/lib/instruments";
 import type { Band, Comment, Person, Song } from "@/lib/types";
 
 /**
@@ -10,13 +11,13 @@ import type { Band, Comment, Person, Song } from "@/lib/types";
 export type Store = {
   getBand(slug: string): Promise<Band | null>;
   listMembers(bandId: string): Promise<Person[]>;
+  setInstrument(personId: string, instrument: Instrument): Promise<void>;
   listSongs(bandId: string): Promise<SongWithRecordings[]>;
   getSong(bandId: string, songId: string): Promise<Song | null>;
   addRecording(input: NewRecording): Promise<StoredRecording>;
   getRecording(bandId: string, recordingId: string): Promise<RecordingDetails | null>;
   getAudio(recordingId: string): Promise<{ bytes: Uint8Array<ArrayBuffer>; contentType: string } | null>;
   listComments(recordingId: string): Promise<Comment[]>;
-  /** Throws ListenRequiredError for a whole-recording comment by someone who hasn't listened to it. */
   addComment(input: NewComment): Promise<Comment>;
   hasListened(recordingId: string, personId: string): Promise<boolean>;
   markListened(recordingId: string, personId: string, heardSeconds: number): Promise<void>;
@@ -39,12 +40,6 @@ export type SongWithRecordings = Song & { recordings: RecordingSummary[] };
 
 export type NewRecording = Omit<StoredRecording, "id" | "created_at" | "size_bytes"> & { bytes: Uint8Array<ArrayBuffer> };
 export type NewComment = Pick<Comment, "recording_id" | "author_id" | "body" | "timestamp_seconds">;
-
-export class ListenRequiredError extends Error {
-  constructor() {
-    super("Listen to the whole recording before commenting on it as a whole.");
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Seed data. Ids are fixed so the name remembered on each phone stays valid after a restart.
@@ -71,11 +66,11 @@ function slugify(text: string) {
     .replace(/^-|-$/g, "");
 }
 
-function createMemoryStore(): Store {
+function createSeedData() {
   const createdAt = new Date().toISOString();
   const bands = SEED.map((s) => s.band);
   const people: Person[] = SEED.flatMap(({ band, members }) =>
-    members.map((name) => ({ id: `${band.id}:${slugify(name)}`, band_id: band.id, name })),
+    members.map((name) => ({ id: `${band.id}:${slugify(name)}`, band_id: band.id, name, instrument: null })),
   );
   const songs: Song[] = SEED.flatMap(({ band, songs }) =>
     songs.map((title) => ({
@@ -92,8 +87,18 @@ function createMemoryStore(): Store {
   const comments: Comment[] = [];
   /** `${recordingId}/${personId}` -> heard seconds, once the recording counts as listened */
   const listens = new Map<string, number>();
+  return { bands, people, songs, recordings, audio, comments, listens };
+}
 
+type MemoryData = ReturnType<typeof createSeedData>;
+
+function createMemoryStore({ bands, people, songs, recordings, audio, comments, listens }: MemoryData): Store {
   const personName = (id: string | null) => people.find((p) => p.id === id)?.name ?? null;
+  // Read at display time, so a renamed person or a new instrument shows on old comments too.
+  const withAuthor = (c: Comment): Comment => {
+    const author = people.find((p) => p.id === c.author_id);
+    return { ...c, author_name: author?.name, author_instrument: author?.instrument ?? null };
+  };
   const summarize = (r: StoredRecording): RecordingSummary => ({ ...r, uploader_name: personName(r.uploaded_by) });
 
   return {
@@ -103,6 +108,11 @@ function createMemoryStore(): Store {
 
     async listMembers(bandId) {
       return people.filter((p) => p.band_id === bandId);
+    },
+
+    async setInstrument(personId, instrument) {
+      const person = people.find((p) => p.id === personId);
+      if (person) person.instrument = instrument;
     },
 
     async listSongs(bandId) {
@@ -139,23 +149,18 @@ function createMemoryStore(): Store {
     },
 
     async listComments(recordingId) {
-      return comments.filter((c) => c.recording_id === recordingId);
+      return comments.filter((c) => c.recording_id === recordingId).map(withAuthor);
     },
 
     async addComment(input) {
-      // Same rule as the comments_require_listen trigger in 0001_init.sql.
-      if (input.timestamp_seconds == null && !listens.has(`${input.recording_id}/${input.author_id}`)) {
-        throw new ListenRequiredError();
-      }
       const comment: Comment = {
         ...input,
         id: crypto.randomUUID(),
-        author_name: personName(input.author_id) ?? undefined,
         parent_id: null,
         created_at: new Date().toISOString(),
       };
       comments.push(comment);
-      return comment;
+      return withAuthor(comment);
     },
 
     async hasListened(recordingId, personId) {
@@ -168,6 +173,6 @@ function createMemoryStore(): Store {
   };
 }
 
-// Keep one store across hot reloads in development.
-const globalForStore = globalThis as typeof globalThis & { __betterShedsStore?: Store };
-export const store: Store = (globalForStore.__betterShedsStore ??= createMemoryStore());
+// Keep the data across hot reloads in development, but rebuild the methods so code changes apply.
+const globalForStore = globalThis as typeof globalThis & { __betterShedsData?: MemoryData };
+export const store: Store = createMemoryStore((globalForStore.__betterShedsData ??= createSeedData()));

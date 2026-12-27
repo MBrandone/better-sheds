@@ -1,7 +1,8 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { ListenRequiredError, store } from "@/lib/store";
+import { store } from "@/lib/store";
+import { isInstrument } from "@/lib/instruments";
 import { getBand, getBandMembers, getCurrentPerson, PERSON_COOKIE_MAX_AGE, personCookieName } from "@/lib/band";
 import type { Band, Comment } from "@/lib/types";
 
@@ -25,6 +26,8 @@ export async function chooseIdentity(bandSlug: string, formData: FormData) {
   const band = await requireBand(bandSlug);
   const personId = String(formData.get("personId") ?? "");
   if (!(await getBandMembers(band.id)).some((p) => p.id === personId)) throw new Error("Unknown band member");
+  const instrument = formData.get("instrument");
+  if (isInstrument(instrument)) await store.setInstrument(personId, instrument);
   (await cookies()).set(personCookieName(band.slug), personId, {
     path: `/${band.slug}`,
     maxAge: PERSON_COOKIE_MAX_AGE,
@@ -65,11 +68,6 @@ export async function addComment(
   const timestamp = input.timestamp_seconds;
   if (timestamp != null && !(Number.isFinite(timestamp) && timestamp >= 0)) return { ok: false, error: "Invalid moment." };
 
-  try {
-    const comment = await store.addComment({ recording_id: recordingId, author_id: person.id, body, timestamp_seconds: timestamp });
-    return { ok: true, comment };
-  } catch (err) {
-    if (err instanceof ListenRequiredError) return { ok: false, error: err.message };
-    throw err;
-  }
+  const comment = await store.addComment({ recording_id: recordingId, author_id: person.id, body, timestamp_seconds: timestamp });
+  return { ok: true, comment };
 }

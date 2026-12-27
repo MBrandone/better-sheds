@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
-import { getBand, getCurrentPerson } from "@/lib/band";
+import { getBand } from "@/lib/band";
 import { formatDate } from "@/lib/format";
 import { RecordingDiscussion } from "./RecordingDiscussion";
 
@@ -26,11 +26,7 @@ async function Recording({ params }: { params: Params }) {
   const recording = band && (await store.getRecording(band.id, recordingId));
   if (!band || !recording) notFound();
 
-  const person = await getCurrentPerson(band);
-  const [comments, alreadyListened] = await Promise.all([
-    store.listComments(recording.id),
-    person ? store.hasListened(recording.id, person.id) : false,
-  ]);
+  const comments = await store.listComments(recording.id);
 
   return (
     <>
@@ -50,7 +46,6 @@ async function Recording({ params }: { params: Params }) {
         recordingId={recording.id}
         audioUrl={`/${band.slug}/recordings/${recording.id}/audio`}
         initialComments={comments}
-        alreadyListened={alreadyListened}
       />
     </>
   );
