@@ -17,6 +17,7 @@ type Props = {
   alreadyListened: boolean;
   /** Called once, when this person has heard enough of the recording to comment on it as a whole. */
   onListened?: (heardSeconds: number) => void | Promise<void>;
+  /** Throw to keep the draft and show the error's message. */
   onAddComment: (comment: NewComment) => void | Promise<void>;
 };
 
@@ -48,6 +49,7 @@ export function RecordingReview({ audioUrl, comments, alreadyListened, onListene
   const [anchorToTime, setAnchorToTime] = useState(true);
   const [anchorTime, setAnchorTime] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [heardPercent, setHeardPercent] = useState(0);
   const [listenedNow, setListenedNow] = useState(false);
   const canCommentWhole = alreadyListened || listenedNow;
@@ -162,6 +164,7 @@ export function RecordingReview({ audioUrl, comments, alreadyListened, onListene
     const body = draft.trim();
     if (!body) return;
     setSubmitting(true);
+    setSubmitError(null);
     try {
       await onAddComment({
         body,
@@ -169,6 +172,8 @@ export function RecordingReview({ audioUrl, comments, alreadyListened, onListene
       });
       setDraft("");
       setAnchorTime(null);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Your comment couldn't be saved.");
     } finally {
       setSubmitting(false);
     }
@@ -226,6 +231,7 @@ export function RecordingReview({ audioUrl, comments, alreadyListened, onListene
             Comment
           </button>
         </div>
+        {submitError && <p className="text-sm text-red-400">{submitError}</p>}
         {!canCommentWhole && (
           <div className="mt-1 flex flex-col gap-2 rounded-xl border border-zinc-800 p-3">
             <p className="text-sm text-zinc-400">

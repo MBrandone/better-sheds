@@ -1,13 +1,21 @@
 // Hand-written for now. Once the Supabase project exists, replace with
 // `npx supabase gen types typescript --project-id <id> > src/lib/database.types.ts`.
 
+export type Band = {
+  id: string;
+  slug: string;
+  name: string;
+};
+
 export type Person = {
   id: string;
+  band_id: string;
   name: string;
 };
 
 export type Song = {
   id: string;
+  band_id: string;
   title: string;
   notes: string | null;
   archived: boolean;

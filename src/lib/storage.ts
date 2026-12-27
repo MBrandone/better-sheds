@@ -8,22 +8,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
  */
 export const AUDIO_BUCKET = "recordings";
 
-/** Supabase Free plan caps a single upload at 50 MB. One song from a phone is ~2–10 MB. */
-export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
-
-export const ACCEPTED_AUDIO_TYPES = [
-  "audio/mp4", // .m4a — iPhone Voice Memos, most Android recorders
-  "audio/x-m4a",
-  "audio/aac",
-  "audio/mpeg", // .mp3
-  "audio/wav",
-  "audio/x-wav",
-  "audio/ogg",
-  "audio/webm",
-  "audio/amr",
-  "audio/3gpp",
-];
-
 /** Object path layout: <songId>/<recordingId>.<ext> */
 export function recordingPath(songId: string, recordingId: string, ext: string) {
   return `${songId}/${recordingId}.${ext.replace(/^\./, "").toLowerCase()}`;
