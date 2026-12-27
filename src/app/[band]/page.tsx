@@ -1,55 +1,103 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
-import { getBand } from "@/lib/band";
-import { SongFolder, type SongFolderData } from "./SongFolder";
+import { getBand, getCurrentPerson } from "@/lib/band";
+import { formatDate } from "@/lib/format";
+import { byNewest, RecordingRow } from "./RecordingRow";
+import { NewSongForm } from "./NewSongForm";
+import { UploadButton } from "./UploadButton";
+import { songOptions } from "./songOptions";
 
 export default function BandPage({ params }: PageProps<"/[band]">) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-12">
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 pb-12">
       <Suspense fallback={<p className="text-sm text-zinc-500">Loading songs…</p>}>
-        <Songs params={params} />
+        <Home params={params} />
       </Suspense>
     </main>
   );
 }
 
-async function Songs({ params }: { params: PageProps<"/[band]">["params"] }) {
+async function Home({ params }: { params: PageProps<"/[band]">["params"] }) {
   await connection();
   const { band: slug } = await params;
   const band = await getBand(slug);
   if (!band) notFound();
 
-  const songs: SongFolderData[] = (await store.listSongs(band.id))
-    .sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }))
-    .map((song) => ({
-      id: song.id,
-      title: song.title,
-      recordings: song.recordings
-        .sort((a, b) => b.recorded_on.localeCompare(a.recorded_on) || b.created_at.localeCompare(a.created_at))
-        .map((r) => ({
-          id: r.id,
-          recordedOn: r.recorded_on,
-          durationSeconds: r.duration_seconds,
-          uploaderName: r.uploader_name,
-        })),
-    }));
+  const [person, songs] = await Promise.all([getCurrentPerson(band), store.listSongs(band.id)]);
+  const listened = person ? await store.listenedRecordingIds(person.id) : new Set<string>();
+  const uploadSongs = songOptions(songs);
+  const toListen = songs.flatMap((s) => s.recordings).filter((r) => !listened.has(r.id)).sort(byNewest);
+  songs.sort((a, b) => a.title.localeCompare(b.title, "en", { sensitivity: "base" }));
 
   return (
     <>
-      <header className="flex flex-col gap-1">
-        <p className="text-sm font-semibold uppercase tracking-widest text-orange-500">Better Sheds</p>
-        <h1 className="text-3xl font-bold">{band.name}</h1>
-        <p className="text-sm text-zinc-400">Open a song to listen to its rehearsal recordings or add a new one.</p>
+      <header className="flex items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-semibold uppercase tracking-widest text-orange-500">Better Sheds</p>
+          <h1 className="text-3xl font-bold">{band.name}</h1>
+        </div>
+        <UploadButton
+          bandSlug={band.slug}
+          songs={uploadSongs}
+          label="＋ Upload"
+          className="flex min-h-11 items-center rounded-xl bg-orange-500 px-4 font-semibold text-zinc-950"
+        />
       </header>
-      <ul className="flex flex-col gap-2">
-        {songs.map((song) => (
-          <li key={song.id}>
-            <SongFolder bandSlug={band.slug} song={song} />
-          </li>
-        ))}
-      </ul>
+
+      {person && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">
+            To listen{toListen.length > 0 && <span className="text-orange-500"> · {toListen.length}</span>}
+          </h2>
+          {toListen.length === 0 ? (
+            <p className="text-sm text-zinc-500">You&apos;re all caught up.</p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {toListen.map((r) => (
+                <li key={r.id}>
+                  <RecordingRow bandSlug={band.slug} recording={r} listened={false} showSong />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Songs</h2>
+        <ul className="flex flex-col gap-2">
+          {songs.map((song) => {
+            const latest = song.recordings.toSorted(byNewest)[0];
+            const count = song.recordings.length;
+            return (
+              <li key={song.id}>
+                <Link
+                  href={`/${band.slug}/songs/${song.id}`}
+                  className="flex min-h-14 items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 hover:bg-zinc-800"
+                >
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-semibold">{song.title}</span>
+                    {song.notes && <span className="truncate text-xs text-zinc-500">{song.notes}</span>}
+                  </span>
+                  <span className="shrink-0 text-right text-xs text-zinc-500">
+                    {count === 0 ? "No recordings" : count === 1 ? "1 recording" : `${count} recordings`}
+                    {latest && (
+                      <>
+                        <br />
+                        latest {formatDate(latest.recorded_on)}
+                      </>
+                    )}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <NewSongForm bandSlug={band.slug} />
+      </section>
     </>
   );
 }

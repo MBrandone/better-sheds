@@ -46,7 +46,9 @@ export type Comment = {
   author_instrument?: Instrument | null;
   parent_id: string | null;
   body: string;
-  /** null = comment about the whole recording */
+  /** null = comment about the whole recording (and always null on replies) */
   timestamp_seconds: number | null;
   created_at: string;
+  /** Set when the author edited the comment. */
+  edited_at?: string | null;
 };

@@ -140,6 +140,6 @@ The full SQL is in `supabase/migrations/`.
 | # | Milestone | Content |
 |---|---|---|
 | M0 | Foundations ✅ | Repo, Next.js app, DB schema, waveform player with comments (demo page, no backend) |
-| M1 | Songs & upload | "Who are you?" picker, repertoire, upload to Supabase Storage, song page with versions |
-| M2 | Listen & comment | Recording page connected to the DB, listen tracking saved, comments saved, "To listen" home page |
+| M1 | Songs & upload ✅ (in memory) | "Who are you?" picker, repertoire, upload to Supabase Storage, song page with versions |
+| M2 | Listen & comment ✅ (in memory) | Recording page connected to the DB, listen tracking saved, comments saved, "To listen" home page |
 | M3 | Polish & ship | Lock-screen controls, home-screen install, deploy to Vercel, onboard the band |

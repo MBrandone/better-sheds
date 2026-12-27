@@ -47,7 +47,7 @@ async function Identity({ params }: { params: LayoutProps<"/[band]">["params"] }
 
   const members = await getBandMembers(band.id);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/95 px-6" role="dialog" aria-modal="true" aria-labelledby="who-are-you">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/95 px-6 py-8" role="dialog" aria-modal="true" aria-labelledby="who-are-you">
       <IdentityPicker bandName={band.name} members={members} action={chooseIdentity.bind(null, band.slug)} />
     </div>
   );

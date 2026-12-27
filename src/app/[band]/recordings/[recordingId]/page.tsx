@@ -3,9 +3,11 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
-import { getBand } from "@/lib/band";
+import { getBand, getCurrentPerson } from "@/lib/band";
 import { formatDate } from "@/lib/format";
+import { deleteRecording } from "../../actions";
 import { RecordingDiscussion } from "./RecordingDiscussion";
+import { DeleteRecordingButton } from "./DeleteRecordingButton";
 
 type Params = PageProps<"/[band]/recordings/[recordingId]">["params"];
 
@@ -26,17 +28,19 @@ async function Recording({ params }: { params: Params }) {
   const recording = band && (await store.getRecording(band.id, recordingId));
   if (!band || !recording) notFound();
 
-  const comments = await store.listComments(recording.id);
+  const [person, comments] = await Promise.all([getCurrentPerson(band), store.listComments(recording.id)]);
+  const isUploader = person != null && recording.uploaded_by === person.id;
 
   return (
     <>
       <header className="flex flex-col gap-1">
-        <Link href={`/${band.slug}`} className="w-fit text-sm text-zinc-400 hover:text-zinc-200">
-          ← {band.name}
+        <Link href={`/${band.slug}/songs/${recording.song_id}`} className="w-fit text-sm text-zinc-400 hover:text-zinc-200">
+          ← All versions
         </Link>
         <h1 className="text-2xl font-bold">{recording.song_title}</h1>
         <p className="text-sm text-zinc-400">
           Rehearsal of {formatDate(recording.recorded_on)}
+          {recording.label && <> · {recording.label}</>}
           {recording.uploader_name && <> · uploaded by {recording.uploader_name}</>}
         </p>
       </header>
@@ -45,8 +49,13 @@ async function Recording({ params }: { params: Params }) {
         bandSlug={band.slug}
         recordingId={recording.id}
         audioUrl={`/${band.slug}/recordings/${recording.id}/audio`}
+        title={recording.song_title}
+        subtitle={`${band.name} · ${formatDate(recording.recorded_on)}`}
+        currentPersonId={person?.id ?? null}
         initialComments={comments}
       />
+
+      {isUploader && <DeleteRecordingButton action={deleteRecording.bind(null, band.slug, recording.id)} />}
     </>
   );
 }

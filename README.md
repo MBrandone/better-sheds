@@ -11,20 +11,21 @@ A mobile-first web app that helps a band **listen back to rehearsal recordings**
 
 ## Status
 
-Milestone **M0 — Foundations**:
-- Next.js + TypeScript + Tailwind app (installable PWA manifest)
-- Database schema and the private audio bucket: `supabase/migrations/`
-- Waveform player with time-anchored and whole-take comments: `src/components/RecordingReview.tsx`
-- Backend-free demo at **`/demo`**: opens on a bundled sample song (an original, generated instrumental) with example comments; you can also try your own file
+The **MVP (PRD section 4.1)** works, with all data **kept in the server's memory** (`src/lib/store.ts`): it is lost on restart, and each server instance has its own copy. Supabase isn't wired in yet.
+
+- `/<band>` (e.g. `/final-girl`): "Who are you?" (pick or add your name, then your instrument), **To listen**, songs, ＋ New song, ＋ Upload (a modal: file, song with search, recently used first, or create; date, label, progress and retry)
+- `/<band>/songs/<id>`: notes, rename, archive, every version newest first (uploader, duration, comments, listened)
+- `/<band>/recordings/<id>`: waveform player with lock-screen controls, comments at a moment or on the whole take, replies, edit/delete your own, delete the recording if you uploaded it
+- Backend-free demo at **`/demo`** on a bundled sample song (an original, generated instrumental)
 
 ## Getting started
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000, then open /demo
+npm run dev          # http://localhost:3000/final-girl (or /demo)
 ```
 
-The `/demo` page needs no backend. For the full app:
+No setup is needed: the app runs in memory. To prepare the Supabase backend for later:
 
 1. **Supabase**: create a free project at supabase.com, then run `supabase/migrations/0001_init.sql` in the SQL editor (or `npx supabase db push`). This creates the tables and the private `recordings` storage bucket.
 2. Copy `.env.example` to `.env.local` and fill in the project URL, publishable key and secret key (Project Settings → API Keys).

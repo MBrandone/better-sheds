@@ -1,0 +1,74 @@
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+import { UploadForm, type SongOption } from "./UploadForm";
+
+type Props = {
+  bandSlug: string;
+  songs: SongOption[];
+  /** Preselects this song (from a song page). */
+  songId?: string;
+  label: string;
+  className: string;
+};
+
+/** "＋ Upload" button that opens the upload form in a modal. */
+export function UploadButton({ bandSlug, songs, songId, label, className }: Props) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const busyRef = useRef(false);
+  const [open, setOpen] = useState(false);
+
+  const show = () => {
+    setOpen(true);
+    dialogRef.current?.showModal();
+  };
+  const close = () => {
+    if (!busyRef.current) dialogRef.current?.close();
+  };
+  const onBusyChange = useCallback((busy: boolean) => {
+    busyRef.current = busy;
+  }, []);
+
+  return (
+    <>
+      <button type="button" onClick={show} className={className}>
+        {label}
+      </button>
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="upload-title"
+        // Escape: ignored while a file is being sent.
+        onCancel={(e) => {
+          if (busyRef.current) e.preventDefault();
+        }}
+        // Unmount the form when closed, so it starts empty next time.
+        onClose={() => setOpen(false)}
+        // A tap on the backdrop (outside the panel) closes it.
+        onClick={(e) => {
+          if (e.target === e.currentTarget) close();
+        }}
+        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-zinc-900 p-0 text-zinc-100 backdrop:bg-zinc-950/80"
+      >
+        {open && (
+          <div className="flex flex-col gap-5 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="upload-title" className="text-xl font-bold">
+                Upload a recording
+              </h2>
+              <button type="button" onClick={close} aria-label="Close" className="h-11 w-11 rounded-full text-xl text-zinc-400 hover:text-zinc-100">
+                ×
+              </button>
+            </div>
+            <UploadForm
+              bandSlug={bandSlug}
+              songs={songs}
+              initialSongId={songId ?? null}
+              onCancel={close}
+              onBusyChange={onBusyChange}
+            />
+          </div>
+        )}
+      </dialog>
+    </>
+  );
+}

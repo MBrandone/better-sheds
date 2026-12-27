@@ -16,7 +16,6 @@ export default function Home() {
           Try the player
         </Link>
       </div>
-      <p className="text-sm text-zinc-500">Songs and uploads are coming next — see docs/PRD.md.</p>
     </main>
   );
 }

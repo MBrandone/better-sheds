@@ -11,14 +11,27 @@ type Props = {
   action: (formData: FormData) => void | Promise<void>;
 };
 
-/** "Who are you?": pick your name, then the instrument you play (optional). */
+/** Someone from the list, or a new name (id null) that is added on submit. */
+type Choice = { id: string | null; name: string };
+
+/** "Who are you?": pick your name (or add it), then the instrument you play (optional). */
 export function IdentityPicker({ bandName, members, action }: Props) {
-  const [person, setPerson] = useState<Person | null>(null);
+  const [person, setPerson] = useState<Choice | null>(null);
   const [instrument, setInstrument] = useState<Instrument | null>(null);
+  const [newName, setNewName] = useState("");
 
   const pick = (m: Person) => {
     setPerson(m);
     setInstrument(m.instrument);
+  };
+
+  const addName = () => {
+    const name = newName.trim();
+    if (!name) return;
+    const existing = members.find((m) => m.name.localeCompare(name, "en", { sensitivity: "base" }) === 0);
+    if (existing) return pick(existing);
+    setPerson({ id: null, name });
+    setInstrument(null);
   };
 
   return (
@@ -44,10 +57,39 @@ export function IdentityPicker({ bandName, members, action }: Props) {
               {m.name}
             </button>
           ))}
+          <div className="mt-2 flex gap-2">
+            <input
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter would submit the whole form without a name picked.
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addName();
+                }
+              }}
+              maxLength={40}
+              placeholder="Not in the list? Your name"
+              aria-label="Your name"
+              className="min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-zinc-100 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={addName}
+              disabled={!newName.trim()}
+              className="rounded-xl bg-zinc-800 px-4 font-semibold text-zinc-100 disabled:opacity-40"
+            >
+              Add
+            </button>
+          </div>
         </div>
       ) : (
         <>
-          <input type="hidden" name="personId" value={person.id} />
+          {person.id ? (
+            <input type="hidden" name="personId" value={person.id} />
+          ) : (
+            <input type="hidden" name="newName" value={person.name} />
+          )}
           {instrument && <input type="hidden" name="instrument" value={instrument} />}
           <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-labelledby="who-are-you">
             {INSTRUMENTS.map((i) => {
