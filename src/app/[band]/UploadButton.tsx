@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { UploadForm, type SongOption } from "./UploadForm";
 
 type Props = {
@@ -27,6 +27,14 @@ export function UploadButton({ bandSlug, songs, songId, label, className }: Prop
   };
   const onBusyChange = useCallback((busy: boolean) => {
     busyRef.current = busy;
+  }, []);
+
+  // After an upload, Next keeps this page mounted but hidden while it shows the
+  // recording. A modal dialog left open would stay on top, invisible, and block
+  // every tap on the new page: close it when the page is hidden.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    return () => dialog?.close();
   }, []);
 
   return (

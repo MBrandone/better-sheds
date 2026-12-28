@@ -5,6 +5,7 @@ import { getBand, getBandMembers, getCurrentPerson } from "@/lib/band";
 import { InstrumentIcon } from "@/components/InstrumentIcon";
 import { chooseIdentity, forgetIdentity } from "./actions";
 import { IdentityPicker } from "./IdentityPicker";
+import { RefreshButton } from "./RefreshButton";
 
 export default function BandLayout({ children, params }: LayoutProps<"/[band]">) {
   return (
@@ -31,6 +32,8 @@ async function Identity({ params }: { params: LayoutProps<"/[band]">["params"] }
   if (person) {
     return (
       <div className="mx-auto flex h-12 w-full max-w-2xl items-center justify-end gap-2 px-4 text-sm text-zinc-400">
+        <RefreshButton />
+        <span className="flex-1" />
         <span className="flex items-center gap-1.5">
           You&apos;re
           {person.instrument && <InstrumentIcon instrument={person.instrument} className="h-5 w-5 text-zinc-300" />}

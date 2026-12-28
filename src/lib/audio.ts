@@ -45,3 +45,12 @@ export function audioTypeFor(fileName: string, reportedType: string): string | n
   if (ACCEPTED_AUDIO_TYPES.includes(reportedType)) return reportedType;
   return TYPE_BY_EXTENSION[fileExtension(fileName)] ?? null;
 }
+
+/** The file extension to store a file of this (accepted) type with: audio/x-m4a -> "m4a". */
+export function extensionFor(contentType: string) {
+  if (contentType === "audio/x-m4a") return "m4a";
+  if (contentType === "audio/x-wav") return "wav";
+  return Object.entries(TYPE_BY_EXTENSION).find(([, type]) => type === contentType)?.[0] ?? null;
+}
+
+export const TOO_BIG_MESSAGE = "This file is over 50 MB. Set the recorder to a compressed format.";

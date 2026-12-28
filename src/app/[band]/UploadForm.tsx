@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ACCEPT_ATTRIBUTE } from "@/lib/audio";
-import { createSong } from "./actions";
+import { ACCEPT_ATTRIBUTE, TOO_BIG_MESSAGE } from "@/lib/audio";
+import { createSong, finishUpload, startUpload, type UploadTicket } from "./actions";
 import { inputClass } from "./SongFields";
 
 export type SongOption = { id: string; title: string };
@@ -33,6 +33,8 @@ export function UploadForm({ bandSlug, songs, initialSongId, onCancel, onBusyCha
   });
   // A new song is created once, before the first upload attempt, so a retry doesn't create it twice.
   const [createdSongId, setCreatedSongId] = useState<string | null>(null);
+  // Once the file has reached storage, a retry only files it under the song.
+  const [sent, setSent] = useState<{ file: File; ticket: UploadTicket } | null>(null);
   const [recordedOn, setRecordedOn] = useState(today);
   const [label, setLabel] = useState("");
   const [state, setState] = useState<UploadState>({ step: "idle" });
@@ -52,17 +54,26 @@ export function UploadForm({ bandSlug, songs, initialSongId, onCancel, onBusyCha
         setCreatedSongId(songId);
       }
 
-      const durationSeconds = await readDuration(file);
-      const query = new URLSearchParams({ fileName: file.name, recordedOn });
-      if (label.trim()) query.set("label", label.trim());
-      if (durationSeconds != null) query.set("durationSeconds", String(durationSeconds));
-      const result = await uploadFile(`/${bandSlug}/songs/${songId}/recordings?${query}`, file, (percent) =>
-        setState({ step: "uploading", percent }),
-      );
+      let ticket = sent?.file === file && sent.ticket.path.startsWith(`${songId}/`) ? sent.ticket : null;
+      if (!ticket) {
+        const started = await startUpload(bandSlug, songId, { name: file.name, type: file.type, size: file.size });
+        if (!started.ok) return setState({ step: "error", message: started.error });
+        await uploadFile(started.ticket.upload, file, (percent) => setState({ step: "uploading", percent }));
+        ticket = started.ticket;
+        setSent({ file, ticket });
+      }
+
+      const result = await finishUpload(bandSlug, {
+        path: ticket.path,
+        recordedOn,
+        label: label.trim() || null,
+        durationSeconds: await readDuration(file),
+      });
       if (!result.ok) return setState({ step: "error", message: result.error });
       router.push(`/${bandSlug}/recordings/${result.recordingId}`);
-    } catch {
-      setState({ step: "error", message: "The upload failed. Check your connection and try again." });
+    } catch (err) {
+      const message = err instanceof UploadError ? err.message : "The upload failed. Check your connection and try again.";
+      setState({ step: "error", message });
     }
   };
 
@@ -235,20 +246,21 @@ function today() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-type UploadResult = { ok: true; recordingId: string } | { ok: false; error: string };
+/** An upload refused by storage, with a message for the user. */
+class UploadError extends Error {}
 
-/** POST the file to the app. XHR rather than fetch, to report progress. */
-function uploadFile(url: string, file: File, onProgress: (percent: number) => void) {
-  return new Promise<UploadResult>((resolve, reject) => {
+/** PUT the file to storage. XHR rather than fetch, to report progress. */
+function uploadFile(target: UploadTicket["upload"], file: File, onProgress: (percent: number) => void) {
+  return new Promise<void>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", url);
-    xhr.responseType = "json";
-    if (file.type) xhr.setRequestHeader("content-type", file.type);
+    xhr.open("PUT", target.url);
+    for (const [name, value] of Object.entries(target.headers)) xhr.setRequestHeader(name, value);
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
     };
     xhr.onload = () => {
-      if (xhr.response?.ok === true || xhr.response?.ok === false) resolve(xhr.response);
+      if (xhr.status >= 200 && xhr.status < 300) resolve();
+      else if (xhr.status === 413) reject(new UploadError(TOO_BIG_MESSAGE));
       else reject(new Error(`Upload failed (${xhr.status})`));
     };
     xhr.onerror = () => reject(new Error("Upload failed"));

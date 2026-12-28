@@ -17,10 +17,16 @@ type Props = {
 
 /**
  * Saves listens and comments for one recording. Comments are updated in place
- * rather than by reloading the page, which would restart playback.
+ * rather than by reloading the page, which would restart playback. When the
+ * page's data is refreshed, the band's latest comments replace them.
  */
 export function RecordingDiscussion({ bandSlug, recordingId, initialComments, ...player }: Props) {
   const [comments, setComments] = useState(initialComments);
+  const [shownInitial, setShownInitial] = useState(initialComments);
+  if (initialComments !== shownInitial) {
+    setShownInitial(initialComments);
+    setComments(initialComments);
+  }
 
   return (
     <RecordingReview

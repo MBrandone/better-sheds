@@ -1,73 +1,11 @@
 import "server-only";
-import type { Instrument } from "@/lib/instruments";
 import type { Band, Comment, Person, Song } from "@/lib/types";
+import { sameText, StoreError, type RecordingSummary, type Store, type StoredRecording } from "./shared";
 
 /**
- * Where the app keeps its data. For now everything lives in the server's
- * memory, so it is lost when the server restarts, and each server instance
- * has its own copy. The methods are async so a real database can replace
- * this implementation later without changing the callers.
- *
- * Methods throw StoreError for problems the user can fix (e.g. a duplicate song title).
+ * Everything in the server's memory, for local development without Supabase:
+ * lost when the server restarts. Audio files are in `@/lib/storage`.
  */
-export type Store = {
-  getBand(slug: string): Promise<Band | null>;
-
-  listMembers(bandId: string): Promise<Person[]>;
-  /** Returns the existing person if the band already has someone with that name. */
-  addPerson(bandId: string, name: string): Promise<Person>;
-  setInstrument(personId: string, instrument: Instrument): Promise<void>;
-
-  /** Songs that aren't archived, with their recordings. */
-  listSongs(bandId: string): Promise<SongWithRecordings[]>;
-  getSong(bandId: string, songId: string): Promise<Song | null>;
-  /** Adding the title of an archived song brings that song back. */
-  addSong(bandId: string, input: SongInput): Promise<Song>;
-  updateSong(bandId: string, songId: string, input: SongInput): Promise<Song>;
-  archiveSong(bandId: string, songId: string): Promise<void>;
-
-  addRecording(input: NewRecording): Promise<StoredRecording>;
-  getRecording(bandId: string, recordingId: string): Promise<RecordingSummary | null>;
-  getAudio(recordingId: string): Promise<{ bytes: Uint8Array<ArrayBuffer>; contentType: string } | null>;
-  /** Also deletes its audio, comments and listens. */
-  deleteRecording(recordingId: string): Promise<void>;
-
-  listComments(recordingId: string): Promise<Comment[]>;
-  getComment(commentId: string): Promise<Comment | null>;
-  addComment(input: NewComment): Promise<Comment>;
-  editComment(commentId: string, body: string): Promise<Comment>;
-  /** Also deletes its replies. */
-  deleteComment(commentId: string): Promise<void>;
-
-  /** Ids of the recordings this person has listened to (rule C4). */
-  listenedRecordingIds(personId: string): Promise<Set<string>>;
-  markListened(recordingId: string, personId: string, heardSeconds: number): Promise<void>;
-};
-
-export type StoredRecording = {
-  id: string;
-  song_id: string;
-  uploaded_by: string | null;
-  recorded_on: string; // YYYY-MM-DD
-  label: string | null;
-  content_type: string;
-  size_bytes: number;
-  duration_seconds: number | null;
-  created_at: string;
-};
-
-export type RecordingSummary = StoredRecording & {
-  song_title: string;
-  uploader_name: string | null;
-  comment_count: number;
-};
-export type SongWithRecordings = Song & { recordings: RecordingSummary[] };
-
-export type SongInput = { title: string; notes: string | null };
-export type NewRecording = Omit<StoredRecording, "id" | "created_at" | "size_bytes"> & { bytes: Uint8Array<ArrayBuffer> };
-export type NewComment = Pick<Comment, "recording_id" | "author_id" | "parent_id" | "body" | "timestamp_seconds">;
-
-export class StoreError extends Error {}
 
 // ---------------------------------------------------------------------------
 // Seed data. Ids are fixed so the name remembered on each phone stays valid after a restart.
@@ -94,8 +32,6 @@ function slugify(text: string) {
     .replace(/^-|-$/g, "");
 }
 
-const sameText = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" }) === 0;
-
 function createSeedData() {
   const createdAt = new Date().toISOString();
   const bands = SEED.map((s) => s.band);
@@ -113,17 +49,16 @@ function createSeedData() {
     })),
   );
   const recordings: StoredRecording[] = [];
-  const audio = new Map<string, { bytes: Uint8Array<ArrayBuffer>; contentType: string }>();
   const comments: Comment[] = [];
   /** `${recordingId}/${personId}` -> how far playback got, once the recording counts as listened */
   const listens = new Map<string, number>();
-  return { bands, people, songs, recordings, audio, comments, listens };
+  return { bands, people, songs, recordings, comments, listens };
 }
 
 type MemoryData = ReturnType<typeof createSeedData>;
 
 function createMemoryStore(data: MemoryData): Store {
-  const { bands, people, songs, audio, listens } = data;
+  const { bands, people, songs, listens } = data;
 
   const personName = (id: string | null) => people.find((p) => p.id === id)?.name ?? null;
   // Read at display time, so a new name or instrument shows on old comments too.
@@ -210,15 +145,9 @@ function createMemoryStore(data: MemoryData): Store {
       if (song) song.archived = true;
     },
 
-    async addRecording({ bytes, ...input }) {
-      const recording: StoredRecording = {
-        ...input,
-        id: crypto.randomUUID(),
-        size_bytes: bytes.byteLength,
-        created_at: new Date().toISOString(),
-      };
+    async addRecording(input) {
+      const recording: StoredRecording = { ...input, created_at: new Date().toISOString() };
       data.recordings.push(recording);
-      audio.set(recording.id, { bytes, contentType: input.content_type });
       return recording;
     },
 
@@ -228,14 +157,9 @@ function createMemoryStore(data: MemoryData): Store {
       return summarize(recording);
     },
 
-    async getAudio(recordingId) {
-      return audio.get(recordingId) ?? null;
-    },
-
     async deleteRecording(recordingId) {
       data.recordings = data.recordings.filter((r) => r.id !== recordingId);
       data.comments = data.comments.filter((c) => c.recording_id !== recordingId);
-      audio.delete(recordingId);
       for (const key of listens.keys()) if (key.startsWith(`${recordingId}/`)) listens.delete(key);
     },
 
@@ -295,6 +219,4 @@ function createMemoryStore(data: MemoryData): Store {
 // Keep the data across hot reloads in development, but rebuild the methods so code changes apply.
 const globalForStore = globalThis as typeof globalThis & { __betterShedsData?: MemoryData };
 const memoryData = (globalForStore.__betterShedsData ??= createSeedData());
-// Data kept from before recordings had a label.
-for (const r of memoryData.recordings) r.label ??= null;
-export const store: Store = createMemoryStore(memoryData);
+export const memoryStore: Store = createMemoryStore(memoryData);

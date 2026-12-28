@@ -72,7 +72,7 @@ One small group: a band of about 3–6 people, all equal. There are no roles and
 - D5. Comments show the author, when they were posted, and (for timed comments) the moment in the track, sorted by position in the track.
 - D6. Authors can edit or delete their own comments.
 - D7. Reply to a comment (one level).
-- D8. **No live updates:** new recordings and comments appear when the page is reloaded (pull to refresh).
+- D8. **No live updates:** new recordings and comments appear when the page is refreshed: with the refresh button (an app opened from the home screen has no pull to refresh), or on its own when the app comes back to the foreground after a minute or more.
 
 #### E. Access (kept deliberately minimal)
 - E1. **There is no login.** The app is shared by sending its URL to bandmates.
@@ -127,9 +127,9 @@ One small group: a band of about 3–6 people, all equal. There are no roles and
 
 ## 7. Data model (summary)
 
-`people(name, instrument)` · `songs(title)` · `recordings(song, recorded_on, storage_path, duration)` · `listens(recording, person, heard_seconds, completed_at)` · `comments(recording, author, body, timestamp_seconds | null, parent_id)`
+`bands(slug, name)` · `people(band, name, instrument)` · `songs(band, title, notes, archived)` · `recordings(song, recorded_on, storage_path, duration)` · `listens(recording, person, heard_seconds, completed_at)` · `comments(recording, author, body, timestamp_seconds | null, parent_id, edited_at)`
 
-The full SQL is in `supabase/migrations/`.
+The full SQL is in `supabase/migrations/0001_init.sql`.
 
 ## 8. Open questions
 
@@ -140,6 +140,6 @@ The full SQL is in `supabase/migrations/`.
 | # | Milestone | Content |
 |---|---|---|
 | M0 | Foundations ✅ | Repo, Next.js app, DB schema, waveform player with comments (demo page, no backend) |
-| M1 | Songs & upload ✅ (in memory) | "Who are you?" picker, repertoire, upload to Supabase Storage, song page with versions |
-| M2 | Listen & comment ✅ (in memory) | Recording page connected to the DB, listen tracking saved, comments saved, "To listen" home page |
-| M3 | Polish & ship | Lock-screen controls, home-screen install, deploy to Vercel, onboard the band |
+| M1 | Songs & upload ✅ | "Who are you?" picker, repertoire, upload to Supabase Storage, song page with versions |
+| M2 | Listen & comment ✅ | Recording page connected to the DB, listen tracking saved, comments saved, "To listen" home page |
+| M3 | Polish & ship | Lock-screen controls ✅, home-screen install ✅, refresh button ✅, deploy to Vercel, onboard the band |

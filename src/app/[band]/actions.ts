@@ -5,12 +5,13 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { store, StoreError } from "@/lib/store";
 import { isInstrument } from "@/lib/instruments";
-import { getBand, getBandMembers, getCurrentPerson, PERSON_COOKIE_MAX_AGE, personCookieName } from "@/lib/band";
+import { audioTypeFor, extensionFor, MAX_UPLOAD_BYTES, TOO_BIG_MESSAGE } from "@/lib/audio";
+import { audioStorage, recordingPath, type UploadTarget } from "@/lib/storage";
+import { getBand, getBandMembers, getCurrentPerson, LAST_BAND_COOKIE, PERSON_COOKIE_MAX_AGE, personCookieName } from "@/lib/band";
 import type { Band, Comment, Person, Song } from "@/lib/types";
 
 // There is no login (see docs/PRD.md, E1): anyone with the URL may call these.
 // Each action still checks that what it touches belongs to the band in the URL.
-// Uploads go through a Route Handler instead (songs/[songId]/recordings/route.ts).
 
 export type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -49,13 +50,15 @@ export async function chooseIdentity(bandSlug: string, formData: FormData) {
   }
   const instrument = formData.get("instrument");
   if (isInstrument(instrument)) await store.setInstrument(person.id, instrument);
-  (await cookies()).set(personCookieName(band.slug), person.id, {
-    path: `/${band.slug}`,
+  const cookieOptions = {
     maxAge: PERSON_COOKIE_MAX_AGE,
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-  });
+  } as const;
+  const jar = await cookies();
+  jar.set(personCookieName(band.slug), person.id, { ...cookieOptions, path: `/${band.slug}` });
+  jar.set(LAST_BAND_COOKIE, band.slug, { ...cookieOptions, path: "/" });
 }
 
 export async function forgetIdentity(bandSlug: string) {
@@ -107,6 +110,71 @@ export async function archiveSong(bandSlug: string, songId: string) {
 // Recordings
 // ---------------------------------------------------------------------------
 
+// Uploading takes three steps, so the file goes straight from the phone to
+// storage, with progress, instead of through our server (B1–B3):
+// 1. startUpload checks the song and the file and returns where to send it,
+// 2. the browser PUTs the file there,
+// 3. finishUpload checks the file arrived and files the recording under the song.
+
+export type UploadTicket = { path: string; upload: UploadTarget };
+
+export async function startUpload(
+  bandSlug: string,
+  songId: string,
+  file: { name: string; type: string; size: number },
+): Promise<Result<{ ticket: UploadTicket }>> {
+  const band = await requireBand(bandSlug);
+  const song = await store.getSong(band.id, songId);
+  if (!song || song.archived) return { ok: false, error: "This song doesn't exist anymore." };
+  const contentType = audioTypeFor(file.name, file.type);
+  const ext = contentType && extensionFor(contentType);
+  if (!contentType || !ext) {
+    return { ok: false, error: "This file type isn't supported. Use .m4a, .mp3, .wav, .aac, .ogg, .amr or .3gp." };
+  }
+  if (!(file.size > 0)) return { ok: false, error: "This file is empty." };
+  if (file.size > MAX_UPLOAD_BYTES) return { ok: false, error: TOO_BIG_MESSAGE };
+
+  const path = recordingPath(song.id, crypto.randomUUID(), ext);
+  return { ok: true, ticket: { path, upload: await audioStorage.createUpload(path, contentType) } };
+}
+
+export async function finishUpload(
+  bandSlug: string,
+  input: { path: string; recordedOn: string; label: string | null; durationSeconds: number | null },
+): Promise<Result<{ recordingId: string }>> {
+  const band = await requireBand(bandSlug);
+  // Only a path startUpload could have issued: <songId>/<recordingId>.<ext>
+  const [, songId, recordingId] = /^([^/]+)\/([0-9a-f-]{36})\.[a-z0-9]+$/.exec(input.path) ?? [];
+  const song = songId ? await store.getSong(band.id, songId) : null;
+  if (!song || song.archived) return { ok: false, error: "This song doesn't exist anymore." };
+  // A retry after the first attempt's answer got lost.
+  if (await store.getRecording(band.id, recordingId)) return { ok: true, recordingId };
+
+  const { recordedOn, durationSeconds } = input;
+  const label = input.label?.trim() || null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(recordedOn) || Number.isNaN(Date.parse(recordedOn))) {
+    return { ok: false, error: "Pick the date of the rehearsal." };
+  }
+  if (label && label.length > 80) return { ok: false, error: "A label is at most 80 characters long." };
+
+  const size = await audioStorage.sizeOf(input.path);
+  if (!size) return { ok: false, error: "The file didn't arrive. Try again." };
+
+  const person = await getCurrentPerson(band);
+  await store.addRecording({
+    id: recordingId,
+    song_id: song.id,
+    uploaded_by: person?.id ?? null,
+    recorded_on: recordedOn,
+    label,
+    storage_path: input.path,
+    content_type: audioTypeFor(input.path, "")!,
+    size_bytes: size,
+    duration_seconds: durationSeconds != null && Number.isFinite(durationSeconds) && durationSeconds > 0 ? durationSeconds : null,
+  });
+  return { ok: true, recordingId };
+}
+
 /** Only the person who uploaded a recording can delete it (B6). */
 export async function deleteRecording(bandSlug: string, recordingId: string) {
   const band = await requireBand(bandSlug);
@@ -115,6 +183,7 @@ export async function deleteRecording(bandSlug: string, recordingId: string) {
   if (!recording) redirect(`/${band.slug}`);
   if (!person || recording.uploaded_by !== person.id) throw new Error("Only the person who uploaded a recording can delete it");
   await store.deleteRecording(recording.id);
+  await audioStorage.remove(recording.storage_path);
   redirect(`/${band.slug}/songs/${recording.song_id}`);
 }
 
