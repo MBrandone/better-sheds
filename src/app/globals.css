@@ -9,6 +9,26 @@
   color-scheme: dark;
 }
 
+/* Tailwind v4 resets buttons to the default cursor; restore the pointer
+   on everything clickable. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled),
+  input[type="file"]::file-selector-button,
+  label:has(> input[type="checkbox"], > input[type="radio"]) {
+    cursor: pointer;
+  }
+
+  :disabled {
+    cursor: not-allowed;
+  }
+}
+
 /* Comment markers on the waveform (wavesurfer renders into a shadow DOM) */
 ::part(region) {
   cursor: pointer;
