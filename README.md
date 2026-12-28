@@ -27,7 +27,7 @@ npm run dev          # http://localhost:3000/final-girl (or /demo)
 
 No setup is needed: without Supabase, the app runs in memory. To use Supabase (required on Vercel):
 
-1. Create a free project at supabase.com, then run `supabase/migrations/0001_init.sql` in the SQL editor (or `npx supabase link` then `npx supabase db push`). This creates the tables, the private `recordings` storage bucket, and the Final Girl band with its members and songs.
+1. Create a free project at supabase.com, then apply the schema with `npm run db:push` (the first time, run `npx supabase login`; it asks for the database password). Or paste `supabase/migrations/0001_init.sql` into the SQL editor. This creates the tables, the private `recordings` storage bucket, and the Final Girl band with its members and songs.
 2. Copy `.env.example` to `.env.local` and fill in `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (Project Settings → API Keys). On Vercel, set the same two variables in the project's settings.
 
 Uploads go straight from the phone to Supabase Storage with a signed upload URL, so they aren't limited by Vercel's request size. The browser never talks to the database.
@@ -52,3 +52,4 @@ src/lib/instruments.ts     Instruments a bandmate can pick (icons in src/compone
 | `npm run dev` | Dev server |
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
+| `npm run db:push` | Apply new files in `supabase/migrations/` to the Supabase project (already applied ones are skipped) |
