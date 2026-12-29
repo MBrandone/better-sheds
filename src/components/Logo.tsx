@@ -3,7 +3,7 @@
  * like the ones on the recording waveform) where the playhead stands.
  * Bars left of the marker are "heard" (red), the rest still to come (blue-grey).
  *
- * Used by the page loader and the browser tab; the home-screen icon (AppIcon.tsx) adds the name.
+ * Used by the page loader and the browser tab; the home-screen icon (AppIcon.tsx) is the name alone.
  * Plain SVG with explicit attributes, so ImageResponse (app/icon.tsx) can render it to PNG too.
  */
 const BARS = [0.25, 0.5, 0.8, 0.55, 1, 0.7, 0.4, 0.6, 0.3];
@@ -14,9 +14,6 @@ const LEFT = 50 - (BARS.length * PITCH - (PITCH - BAR_WIDTH)) / 2;
 const MIDLINE = 54;
 const MAX_HEIGHT = 44;
 const MARKER_X = LEFT + HEARD * PITCH - (PITCH - BAR_WIDTH) / 2;
-
-/** Bounds of the waveform and its marker, for drawing them without the square around them. */
-export const WAVEFORM_VIEWBOX = "19 15 62 66";
 
 export function Logo({ size, className }: { size?: number; className?: string }) {
   return (
@@ -31,7 +28,7 @@ export function Logo({ size, className }: { size?: number; className?: string })
  * The gradients, bars and marker, for the inside of an <svg>.
  * A plain function, not a component: ImageResponse only walks real SVG elements.
  */
-export function waveform() {
+function waveform() {
   return (
     <>
       <defs>

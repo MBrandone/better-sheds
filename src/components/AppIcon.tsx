@@ -1,8 +1,8 @@
 import { ImageResponse } from "next/og";
-import { WAVEFORM_VIEWBOX, waveform } from "@/components/Logo";
 
 /**
- * The home-screen icon: the logo's waveform above the app's name, on Final Girl's night blue.
+ * The home-screen icon: the app's name on Final Girl's night blue (the waveform logo stays for
+ * the loader and the browser tab, see Logo.tsx).
  * Full-bleed square on purpose: iOS rounds the corners itself and Android crops it to its own
  * shape, so everything stays inside the centre circle of radius 40 % (the maskable safe zone).
  */
@@ -17,22 +17,16 @@ export async function appIconResponse(size: number) {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          gap: size * 0.03,
           background: "linear-gradient(135deg, #132c38, #05141b)",
           fontFamily: "Geist",
           fontWeight: 800,
-          fontSize: size * 0.14,
+          fontSize: size * 0.19,
           lineHeight: 1,
-          letterSpacing: -size * 0.004,
+          letterSpacing: -size * 0.006,
         }}
       >
-        <svg viewBox={WAVEFORM_VIEWBOX} width={size * 0.26} height={size * 0.26 * (66 / 62)}>
-          {waveform()}
-        </svg>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <span style={{ color: "#eef4f7" }}>Better</span>
-          <span style={{ color: "#f0484d" }}>Sheds</span>
-        </div>
+        <span style={{ color: "#eef4f7" }}>Better</span>
+        <span style={{ color: "#f0484d" }}>Sheds</span>
       </div>
     ),
     { width: size, height: size, fonts: [{ name: "Geist", data: await geistExtraBold(), weight: 800 }] },
