@@ -98,6 +98,18 @@ create table public.comments (
 create index comments_recording_idx on public.comments (recording_id, timestamp_seconds nulls first);
 
 -- ---------------------------------------------------------------------------
+-- Only the server touches the database, with the secret key (service_role).
+-- New Supabase projects grant the Data API roles nothing on new tables: grant service_role alone,
+-- anon and authenticated get nothing.
+-- ---------------------------------------------------------------------------
+grant select, insert, update, delete on public.bands      to service_role;
+grant select, insert, update, delete on public.people     to service_role;
+grant select, insert, update, delete on public.songs      to service_role;
+grant select, insert, update, delete on public.recordings to service_role;
+grant select, insert, update, delete on public.listens    to service_role;
+grant select, insert, update, delete on public.comments   to service_role;
+
+-- ---------------------------------------------------------------------------
 -- Lock the tables to the public key (server uses the secret key, which bypasses RLS)
 -- ---------------------------------------------------------------------------
 alter table public.bands      enable row level security;
