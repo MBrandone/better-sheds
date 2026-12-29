@@ -24,6 +24,8 @@ export const viewport: Viewport = {
   themeColor: "#05141b",
   width: "device-width",
   initialScale: 1,
+  // Draw under the notch and home bar once installed; globals.css pads the body back out.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

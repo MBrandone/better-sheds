@@ -5,6 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Better Sheds",
     short_name: "Better Sheds",
     description: "Listen back to your rehearsals and comment on the moments that matter.",
+    id: "/",
     start_url: "/",
     scope: "/",
     display: "standalone",

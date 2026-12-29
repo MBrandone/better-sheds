@@ -40,6 +40,13 @@
   color-scheme: dark;
 }
 
+/* Installed on a phone, the page runs edge to edge (viewportFit: "cover",
+   black-translucent status bar): keep content clear of the notch and home bar. */
+body {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
 /* Tailwind v4 resets buttons to the default cursor; restore the pointer
    on everything clickable. */
 @layer base {
