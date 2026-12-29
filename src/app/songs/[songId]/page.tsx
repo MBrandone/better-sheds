@@ -3,26 +3,29 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
-import { getBand, getCurrentPerson } from "@/lib/band";
+import { BAND_SLUG, getBand, getCurrentPerson } from "@/lib/band";
 import { byNewest, RecordingRow } from "../../RecordingRow";
 import { SongHeader } from "./SongHeader";
 import { UploadButton } from "../../UploadButton";
-import { songOptions } from "../../songOptions";
+import { Identity } from "../../Identity";
 
-export default function SongPage({ params }: PageProps<"/[band]/songs/[songId]">) {
+export default function SongPage({ params }: PageProps<"/songs/[songId]">) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-12">
-      <Suspense fallback={<p className="text-sm text-zinc-500">Loading song…</p>}>
-        <Song params={params} />
-      </Suspense>
-    </main>
+    <>
+      <Identity />
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-12">
+        <Suspense fallback={<p className="text-sm text-zinc-500">Loading song…</p>}>
+          <Song params={params} />
+        </Suspense>
+      </main>
+    </>
   );
 }
 
-async function Song({ params }: { params: PageProps<"/[band]/songs/[songId]">["params"] }) {
+async function Song({ params }: { params: PageProps<"/songs/[songId]">["params"] }) {
   await connection();
-  const { band: slug, songId } = await params;
-  const band = await getBand(slug);
+  const { songId } = await params;
+  const band = await getBand(BAND_SLUG);
   const song = band && (await store.getSong(band.id, songId));
   if (!band || !song || song.archived) notFound();
 
@@ -35,22 +38,21 @@ async function Song({ params }: { params: PageProps<"/[band]/songs/[songId]">["p
 
   return (
     <>
-      <Link href={`/${band.slug}`} className="w-fit text-sm text-zinc-400 hover:text-zinc-200">
+      <Link href="/" className="w-fit text-sm text-zinc-400 hover:text-zinc-200">
         ← {band.name}
       </Link>
       <SongHeader bandSlug={band.slug} song={{ id: song.id, title: song.title, notes: song.notes }} />
 
       <UploadButton
         bandSlug={band.slug}
-        songs={songOptions(songs)}
-        songId={song.id}
+        song={{ id: song.id, title: song.title }}
         label="＋ Upload a recording"
         className="flex min-h-11 items-center justify-center rounded-xl bg-orange-500 px-4 font-semibold text-zinc-950"
       />
 
       <section className="flex flex-col gap-2">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">
-          Versions{recordings.length > 0 && ` · ${recordings.length}`}
+          Recordings{recordings.length > 0 && ` · ${recordings.length}`}
         </h2>
         {recordings.length === 0 ? (
           <p className="text-sm text-zinc-500">No recordings yet.</p>
@@ -58,7 +60,7 @@ async function Song({ params }: { params: PageProps<"/[band]/songs/[songId]">["p
           <ul className="flex flex-col gap-2">
             {recordings.map((r) => (
               <li key={r.id}>
-                <RecordingRow bandSlug={band.slug} recording={r} listened={listened.has(r.id)} />
+                <RecordingRow recording={r} listened={listened.has(r.id)} />
               </li>
             ))}
           </ul>

@@ -1,12 +1,7 @@
-import { cookies } from "next/headers";
-import { LAST_BAND_COOKIE } from "@/lib/band";
-
 /**
- * Where the home-screen app starts (start_url in manifest.ts): the band last
- * used on this phone, or the landing page if there is none.
+ * Where home-screen apps installed before start_url became "/" (manifest.ts)
+ * still start. Sends them to the band's page.
  */
-export async function GET(request: Request) {
-  const slug = (await cookies()).get(LAST_BAND_COOKIE)?.value;
-  const target = slug && /^[a-z0-9-]+$/.test(slug) ? `/${slug}` : "/";
-  return Response.redirect(new URL(target, request.url), 307);
+export function GET(request: Request) {
+  return Response.redirect(new URL("/", request.url), 307);
 }

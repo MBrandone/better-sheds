@@ -4,12 +4,10 @@ import { formatDate, formatTime } from "@/lib/format";
 
 /** One recording in a list: date, label, uploader, duration, comment count and whether I listened (B4). */
 export function RecordingRow({
-  bandSlug,
   recording: r,
   listened,
   showSong = false,
 }: {
-  bandSlug: string;
   recording: RecordingSummary;
   listened: boolean;
   showSong?: boolean;
@@ -22,7 +20,7 @@ export function RecordingRow({
 
   return (
     <Link
-      href={`/${bandSlug}/recordings/${r.id}`}
+      href={`/recordings/${r.id}`}
       className="flex min-h-14 items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 hover:bg-zinc-800"
     >
       <span

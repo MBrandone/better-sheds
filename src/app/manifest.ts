@@ -5,8 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Better Sheds",
     short_name: "Better Sheds",
     description: "Listen back to your rehearsals and comment on the moments that matter.",
-    // Opens the band last used on this phone (see open/route.ts).
-    start_url: "/open",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     background_color: "#09090b",

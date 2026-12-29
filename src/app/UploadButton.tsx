@@ -5,15 +5,16 @@ import { UploadForm, type SongOption } from "./UploadForm";
 
 type Props = {
   bandSlug: string;
-  songs: SongOption[];
-  /** Preselects this song (from a song page). */
-  songId?: string;
   label: string;
   className: string;
-};
+} & (
+  | { songs: SongOption[]; song?: never }
+  /** From a song page: the recording goes to this song, there is no song field. */
+  | { song: SongOption; songs?: never }
+);
 
 /** "＋ Upload" button that opens the upload form in a modal. */
-export function UploadButton({ bandSlug, songs, songId, label, className }: Props) {
+export function UploadButton({ bandSlug, songs, song, label, className }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const busyRef = useRef(false);
   const [open, setOpen] = useState(false);
@@ -69,8 +70,8 @@ export function UploadButton({ bandSlug, songs, songId, label, className }: Prop
             </div>
             <UploadForm
               bandSlug={bandSlug}
-              songs={songs}
-              initialSongId={songId ?? null}
+              songs={songs ?? []}
+              fixedSong={song ?? null}
               onCancel={close}
               onBusyChange={onBusyChange}
             />

@@ -1,4 +1,4 @@
-import { getBand } from "@/lib/band";
+import { BAND_SLUG, getBand } from "@/lib/band";
 import { store } from "@/lib/store";
 import { audioStorage } from "@/lib/storage";
 
@@ -7,9 +7,9 @@ import { audioStorage } from "@/lib/storage";
  * Supabase Storage URL). The page links here rather than to that URL, so its
  * own URL stays the same when the page refreshes, and playback isn't interrupted.
  */
-export async function GET(request: Request, { params }: RouteContext<"/[band]/recordings/[recordingId]/audio">) {
-  const { band: slug, recordingId } = await params;
-  const band = await getBand(slug);
+export async function GET(request: Request, { params }: RouteContext<"/recordings/[recordingId]/audio">) {
+  const { recordingId } = await params;
+  const band = await getBand(BAND_SLUG);
   const recording = band && (await store.getRecording(band.id, recordingId));
   if (!recording) return new Response("Not found", { status: 404 });
 

@@ -13,16 +13,16 @@ A mobile-first web app that helps a band **listen back to rehearsal recordings**
 
 The **MVP (PRD section 4.1)** works. Data is kept in **Supabase** (Postgres for songs, comments and listens; a private Storage bucket for audio) when it is configured, and in the server's memory otherwise (local development only: lost on restart). On Vercel, the app refuses to start without Supabase.
 
-- `/<band>` (e.g. `/final-girl`, seeded by the migration): "Who are you?" (pick or add your name, then your instrument), **To listen**, songs, ＋ New song, ＋ Upload (a modal: file, song with search, recently used first, or create; date, label, progress and retry)
-- `/<band>/songs/<id>`: notes, rename, archive, every version newest first (uploader, duration, comments, listened)
-- `/<band>/recordings/<id>`: waveform player with lock-screen controls, comments at a moment or on the whole take, replies, edit/delete your own, delete the recording if you uploaded it
-- Backend-free demo at **`/demo`** on a bundled sample song (an original, generated instrumental)
+- `/`: the Final Girl band page (seeded by the migration; the band is set in `src/lib/band.ts`): "Who are you?" (pick or add your name, then your instrument), **To listen**, songs, ＋ New song, ＋ Upload (a modal: file, song with search, recently used first, or create; date, label, progress and retry)
+- `/songs/<id>`: notes, rename, archive, ＋ Upload a recording to this song, every recording newest first (uploader, duration, comments, listened)
+- `/recordings/<id>`: waveform player with lock-screen controls, comments at a moment or on the whole take, replies, edit/delete your own, delete the recording if you uploaded it
+- `/landing`: the landing page
 
 ## Getting started
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000/final-girl (or /demo)
+npm run dev          # http://localhost:3000
 ```
 
 No setup is needed: without Supabase, the app runs in memory. To use Supabase (required on Vercel):

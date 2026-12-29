@@ -7,7 +7,7 @@ import { store, StoreError } from "@/lib/store";
 import { isInstrument } from "@/lib/instruments";
 import { audioTypeFor, extensionFor, MAX_UPLOAD_BYTES, TOO_BIG_MESSAGE } from "@/lib/audio";
 import { audioStorage, recordingPath, type UploadTarget } from "@/lib/storage";
-import { getBand, getBandMembers, getCurrentPerson, LAST_BAND_COOKIE, PERSON_COOKIE_MAX_AGE, personCookieName } from "@/lib/band";
+import { getBand, getBandMembers, getCurrentPerson, PERSON_COOKIE_MAX_AGE, personCookieName } from "@/lib/band";
 import type { Band, Comment, Person, Song } from "@/lib/types";
 
 // There is no login (see docs/PRD.md, E1): anyone with the URL may call these.
@@ -57,13 +57,16 @@ export async function chooseIdentity(bandSlug: string, formData: FormData) {
     secure: process.env.NODE_ENV === "production",
   } as const;
   const jar = await cookies();
-  jar.set(personCookieName(band.slug), person.id, { ...cookieOptions, path: `/${band.slug}` });
-  jar.set(LAST_BAND_COOKIE, band.slug, { ...cookieOptions, path: "/" });
+  // Path "/": the band's pages are at the root URL. Drop the one older versions set on `/<slug>`.
+  jar.delete({ name: personCookieName(band.slug), path: `/${band.slug}` });
+  jar.set(personCookieName(band.slug), person.id, { ...cookieOptions, path: "/" });
 }
 
 export async function forgetIdentity(bandSlug: string) {
   const band = await requireBand(bandSlug);
-  (await cookies()).delete({ name: personCookieName(band.slug), path: `/${band.slug}` });
+  const jar = await cookies();
+  jar.delete({ name: personCookieName(band.slug), path: "/" });
+  jar.delete({ name: personCookieName(band.slug), path: `/${band.slug}` });
 }
 
 // ---------------------------------------------------------------------------
@@ -103,7 +106,7 @@ export async function updateSong(
 export async function archiveSong(bandSlug: string, songId: string) {
   const band = await requireBand(bandSlug);
   await store.archiveSong(band.id, songId);
-  redirect(`/${band.slug}`);
+  redirect("/");
 }
 
 // ---------------------------------------------------------------------------
@@ -180,11 +183,11 @@ export async function deleteRecording(bandSlug: string, recordingId: string) {
   const band = await requireBand(bandSlug);
   const person = await getCurrentPerson(band);
   const recording = await store.getRecording(band.id, recordingId);
-  if (!recording) redirect(`/${band.slug}`);
+  if (!recording) redirect("/");
   if (!person || recording.uploaded_by !== person.id) throw new Error("Only the person who uploaded a recording can delete it");
   await store.deleteRecording(recording.id);
   await audioStorage.remove(recording.storage_path);
-  redirect(`/${band.slug}/songs/${recording.song_id}`);
+  redirect(`/songs/${recording.song_id}`);
 }
 
 // ---------------------------------------------------------------------------

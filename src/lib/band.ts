@@ -9,8 +9,8 @@ export function personCookieName(bandSlug: string) {
   return `person-${bandSlug}`;
 }
 
-/** The band last used on this device, so the home-screen app opens on it (app/open/route.ts). */
-export const LAST_BAND_COOKIE = "last-band";
+/** The band the app is for. Its pages are at the root URL: `/`, `/songs/<id>`, `/recordings/<id>`. */
+export const BAND_SLUG = "final-girl";
 
 /** 400 days is the longest browsers keep a cookie. It is renewed whenever the name is picked again. */
 export const PERSON_COOKIE_MAX_AGE = 400 * 24 * 60 * 60;

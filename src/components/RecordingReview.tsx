@@ -10,7 +10,7 @@ import { InstrumentIcon } from "./InstrumentIcon";
 type NewComment = { body: string; timestamp_seconds: number | null; parent_id: string | null };
 
 type Props = {
-  /** Playable URL: the app's audio route, or a bundled file in the demo. */
+  /** Playable URL: the app's audio route. */
   audioUrl: string;
   /** Shown on the lock screen while playing. */
   title?: string;

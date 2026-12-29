@@ -1,39 +1,34 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { getBand, getBandMembers, getCurrentPerson } from "@/lib/band";
+import { BAND_SLUG, getBand, getBandMembers, getCurrentPerson } from "@/lib/band";
 import { InstrumentIcon } from "@/components/InstrumentIcon";
 import { chooseIdentity, forgetIdentity } from "./actions";
 import { IdentityPicker } from "./IdentityPicker";
-import { RefreshButton } from "./RefreshButton";
+import { RefreshOnReturn } from "./RefreshOnReturn";
 
-export default function BandLayout({ children, params }: LayoutProps<"/[band]">) {
+/**
+ * Shows who's using the app on this device, above each page. On the first visit it asks
+ * "Who are you?" over the page; the choice is then remembered (see docs/PRD.md, E2).
+ */
+export function Identity() {
   return (
-    <>
-      <Suspense fallback={<div className="h-12" />}>
-        <Identity params={params} />
-      </Suspense>
-      {children}
-    </>
+    <Suspense fallback={<div className="h-12" />}>
+      <CurrentPerson />
+    </Suspense>
   );
 }
 
-/**
- * Shows who's using the app on this device. On the first visit it asks
- * "Who are you?" over the page; the choice is then remembered (see docs/PRD.md, E2).
- */
-async function Identity({ params }: { params: LayoutProps<"/[band]">["params"] }) {
+async function CurrentPerson() {
   await connection();
-  const { band: slug } = await params;
-  const band = await getBand(slug);
+  const band = await getBand(BAND_SLUG);
   if (!band) notFound();
   const person = await getCurrentPerson(band);
 
   if (person) {
     return (
       <div className="mx-auto flex h-12 w-full max-w-2xl items-center justify-end gap-2 px-4 text-sm text-zinc-400">
-        <RefreshButton />
-        <span className="flex-1" />
+        <RefreshOnReturn />
         <span className="flex items-center gap-1.5">
           You&apos;re
           {person.instrument && <InstrumentIcon instrument={person.instrument} className="h-5 w-5 text-zinc-300" />}

@@ -14,23 +14,21 @@ type Props = {
   bandSlug: string;
   /** Recently used first (see songOptions.ts). */
   songs: SongOption[];
-  initialSongId: string | null;
+  /** The recording goes to this song: no song field. */
+  fixedSong: SongOption | null;
   onCancel: () => void;
   /** True while a file is being sent, so the modal can't be closed mid-upload. */
   onBusyChange: (busy: boolean) => void;
 };
 
 /**
- * File, song (pick or create), date and optional label (B1–B3).
+ * File, song (pick or create, unless fixed), date and optional label (B1–B3).
  * On success, opens the new recording.
  */
-export function UploadForm({ bandSlug, songs, initialSongId, onCancel, onBusyChange }: Props) {
+export function UploadForm({ bandSlug, songs, fixedSong, onCancel, onBusyChange }: Props) {
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
-  const [choice, setChoice] = useState<Choice>(() => {
-    const song = songs.find((s) => s.id === initialSongId);
-    return song ? { kind: "existing", ...song } : null;
-  });
+  const [choice, setChoice] = useState<Choice>(fixedSong && { kind: "existing", ...fixedSong });
   // A new song is created once, before the first upload attempt, so a retry doesn't create it twice.
   const [createdSongId, setCreatedSongId] = useState<string | null>(null);
   // Once the file has reached storage, a retry only files it under the song.
@@ -70,7 +68,7 @@ export function UploadForm({ bandSlug, songs, initialSongId, onCancel, onBusyCha
         durationSeconds: await readDuration(file),
       });
       if (!result.ok) return setState({ step: "error", message: result.error });
-      router.push(`/${bandSlug}/recordings/${result.recordingId}`);
+      router.push(`/recordings/${result.recordingId}`);
     } catch (err) {
       const message = err instanceof UploadError ? err.message : "The upload failed. Check your connection and try again.";
       setState({ step: "error", message });
@@ -91,15 +89,17 @@ export function UploadForm({ bandSlug, songs, initialSongId, onCancel, onBusyCha
         />
       </label>
 
-      <SongPicker
-        songs={songs}
-        choice={choice}
-        disabled={busy || createdSongId != null}
-        onChange={(c) => {
-          setChoice(c);
-          setCreatedSongId(null);
-        }}
-      />
+      {!fixedSong && (
+        <SongPicker
+          songs={songs}
+          choice={choice}
+          disabled={busy || createdSongId != null}
+          onChange={(c) => {
+            setChoice(c);
+            setCreatedSongId(null);
+          }}
+        />
+      )}
 
       <div className="flex flex-wrap gap-4">
         <label className="flex flex-col gap-1 text-sm text-zinc-300">
