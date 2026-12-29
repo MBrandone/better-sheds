@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageLoader } from "@/components/PageLoader";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -17,7 +18,7 @@ export default function BandPage() {
     <>
       <Identity />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-8 px-4 pb-12">
-        <Suspense fallback={<p className="text-sm text-zinc-500">Loading songs…</p>}>
+        <Suspense fallback={<PageLoader label="Loading songs…" />}>
           <Home />
         </Suspense>
       </main>

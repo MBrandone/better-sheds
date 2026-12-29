@@ -122,11 +122,6 @@ export function createSupabaseStore(): Store {
       return toPerson(check({ data, error }) as PersonRow);
     },
 
-    async setInstrument(personId, instrument) {
-      if (!isUuid(personId)) return;
-      check(await db.from("people").update({ instrument }).eq("id", personId));
-    },
-
     async listSongs(bandId) {
       const rows = check(
         await db

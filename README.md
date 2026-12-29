@@ -13,7 +13,7 @@ A mobile-first web app that helps a band **listen back to rehearsal recordings**
 
 The **MVP (PRD section 4.1)** works. Data is kept in **Supabase** (Postgres for songs, comments and listens; a private Storage bucket for audio), which the app needs, locally as on Vercel.
 
-- `/`: the Final Girl band page (seeded by the migration; the band is set in `src/lib/band.ts`): "Who are you?" (pick or add your name, then your instrument), **To listen**, songs, ＋ New song, ＋ Upload (a modal: file, song with search, recently used first, or create; date, label, progress and retry)
+- `/`: the Final Girl band page (seeded by the migration; the band is set in `src/lib/band.ts`): "Who are you?" (pick or add your name; instruments are set in the database), **To listen**, songs, ＋ New song, ＋ Upload (a modal: file, song with search, recently used first, or create; date, label, progress and retry)
 - `/songs/<id>`: notes, rename, archive, ＋ Upload a recording to this song, every recording newest first (uploader, duration, comments, listened)
 - `/recordings/<id>`: waveform player with lock-screen controls, comments at a moment or on the whole take, replies, edit/delete your own, delete the recording if you uploaded it
 - `/landing`: the landing page

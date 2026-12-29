@@ -1,5 +1,4 @@
 import "server-only";
-import type { Instrument } from "@/lib/instruments";
 import type { Band, Comment, Person, Song } from "@/lib/types";
 
 /**
@@ -15,7 +14,6 @@ export type Store = {
   listMembers(bandId: string): Promise<Person[]>;
   /** Returns the existing person if the band already has someone with that name. */
   addPerson(bandId: string, name: string): Promise<Person>;
-  setInstrument(personId: string, instrument: Instrument): Promise<void>;
 
   /** Songs that aren't archived, with their recordings. */
   listSongs(bandId: string): Promise<SongWithRecordings[]>;

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageLoader } from "@/components/PageLoader";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -17,7 +18,7 @@ export default function RecordingPage({ params }: PageProps<"/recordings/[record
     <>
       <Identity />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 pb-12">
-        <Suspense fallback={<p className="text-sm text-zinc-500">Loading recording…</p>}>
+        <Suspense fallback={<PageLoader label="Loading recording…" />}>
           <Recording params={params} />
         </Suspense>
       </main>

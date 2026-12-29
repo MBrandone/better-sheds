@@ -4,7 +4,6 @@ import { cookies } from "next/headers";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { store, StoreError } from "@/lib/store";
-import { isInstrument } from "@/lib/instruments";
 import { audioTypeFor, extensionFor, MAX_UPLOAD_BYTES, TOO_BIG_MESSAGE } from "@/lib/audio";
 import { audioStorage, recordingPath, type UploadTarget } from "@/lib/storage";
 import { getBand, getBandMembers, getCurrentPerson, PERSON_COOKIE_MAX_AGE, personCookieName } from "@/lib/band";
@@ -35,7 +34,7 @@ async function attempt<T extends object>(work: () => Promise<T>): Promise<Result
 // "Who are you?"
 // ---------------------------------------------------------------------------
 
-/** Form fields: `personId` (an existing member) or `newName` (adds one), and optionally `instrument`. */
+/** Form fields: `personId` (an existing member) or `newName` (adds one). */
 export async function chooseIdentity(bandSlug: string, formData: FormData) {
   const band = await requireBand(bandSlug);
   const newName = String(formData.get("newName") ?? "").trim();
@@ -48,8 +47,6 @@ export async function chooseIdentity(bandSlug: string, formData: FormData) {
     person = (await getBandMembers(band.id)).find((p) => p.id === personId);
     if (!person) throw new Error("Unknown band member");
   }
-  const instrument = formData.get("instrument");
-  if (isInstrument(instrument)) await store.setInstrument(person.id, instrument);
   const cookieOptions = {
     maxAge: PERSON_COOKIE_MAX_AGE,
     httpOnly: true,

@@ -76,7 +76,7 @@ One small group: a band of about 3–6 people, all equal. There are no roles and
 
 #### E. Access (kept deliberately minimal)
 - E1. **There is no login.** The app is shared by sending its URL to bandmates.
-- E2. On first visit, the app asks **"Who are you?"**. You pick your name from the list or add it. The choice is remembered on that device, and you can change it at any time. This name is used for uploads, comments and listen tracking. After picking their name, a person can choose the **instrument they play**: drums, bass, guitar, guitar & voice, synth, or synth & voice. It shows as a small picture next to their name (in the header and on their comments). It's optional and can be changed with "Not you?".
+- E2. On first visit, the app asks **"Who are you?"**. You pick your name from the list or add it. The choice is remembered on that device, and you can change it at any time. This name is used for uploads, comments and listen tracking. Each person's **instrument** (drums, bass, guitar, guitar & voice, synth, or synth & voice) is set in the database, not chosen in the app. It shows as a small picture next to their name (in the header and on their comments).
 - E3. There is no password, single sign-on or account management.
 
 ### 4.2 Later (v2+, not in MVP)
