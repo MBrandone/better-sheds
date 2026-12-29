@@ -39,7 +39,7 @@ async function Song({ params }: { params: PageProps<"/songs/[songId]">["params"]
 
   return (
     <>
-      <Link href="/" className="w-fit text-sm text-zinc-400 hover:text-zinc-200">
+      <Link href="/" className="w-fit text-sm text-night-400 hover:text-night-200">
         ← All songs
       </Link>
       <SongHeader bandSlug={band.slug} song={{ id: song.id, title: song.title, notes: song.notes }} />
@@ -48,15 +48,15 @@ async function Song({ params }: { params: PageProps<"/songs/[songId]">["params"]
         bandSlug={band.slug}
         song={{ id: song.id, title: song.title }}
         label="＋ Upload a recording"
-        className="flex min-h-11 items-center justify-center rounded-xl bg-orange-500 px-4 font-semibold text-zinc-950"
+        className="flex min-h-11 items-center justify-center rounded-xl bg-brand-gradient px-4 font-semibold text-white"
       />
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-night-400">
           Recordings{recordings.length > 0 && ` · ${recordings.length}`}
         </h2>
         {recordings.length === 0 ? (
-          <p className="text-sm text-zinc-500">No recordings yet.</p>
+          <p className="text-sm text-night-500">No recordings yet.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {recordings.map((r) => (

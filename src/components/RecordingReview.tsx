@@ -28,7 +28,7 @@ type Props = {
 
 type CommentActions = Pick<Props, "currentPersonId" | "onAddComment" | "onEditComment" | "onDeleteComment">;
 
-const MARKER_COLOR = "rgba(250, 204, 21, 0.9)"; // amber-400
+const MARKER_COLOR = "rgba(238, 244, 247, 0.9)"; // night-100
 const SKIP_SECONDS = 10;
 
 /** A recording counts as listened once playback has reached this share of it. */
@@ -69,9 +69,9 @@ export function RecordingReview({ audioUrl, title, subtitle, comments, onListene
       container: containerRef.current,
       url: audioUrl,
       height: 96,
-      waveColor: "#52525b",
-      progressColor: "#f97316",
-      cursorColor: "#fafafa",
+      waveColor: "#24414f", // night-700
+      progressColor: "#df3035", // brand
+      cursorColor: "#eef4f7", // night-100
       barWidth: 2,
       barGap: 1,
       barRadius: 2,
@@ -224,24 +224,24 @@ export function RecordingReview({ audioUrl, title, subtitle, comments, onListene
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-2xl bg-zinc-900 p-4">
+      <div className="rounded-2xl bg-night-900 p-4">
         <div ref={containerRef} className="w-full" />
-        {!ready && <p className="py-2 text-sm text-zinc-400">Loading waveform…</p>}
+        {!ready && <p className="py-2 text-sm text-night-400">Loading waveform…</p>}
 
         <div className="mt-4 flex items-center justify-between gap-2">
-          <span className="w-16 font-mono text-sm tabular-nums text-zinc-300">{formatTime(currentTime)}</span>
+          <span className="w-16 font-mono text-sm tabular-nums text-night-300">{formatTime(currentTime)}</span>
           <div className="flex items-center gap-3">
-            <button type="button" onClick={() => skip(-SKIP_SECONDS)} disabled={!ready} className="h-11 w-11 rounded-full bg-zinc-800 text-sm text-zinc-200 disabled:opacity-40" aria-label="Back 10 seconds">
+            <button type="button" onClick={() => skip(-SKIP_SECONDS)} disabled={!ready} className="h-11 w-11 rounded-full bg-night-800 text-sm text-night-200 disabled:opacity-40" aria-label="Back 10 seconds">
               −10
             </button>
-            <button type="button" onClick={() => wsRef.current?.playPause()} disabled={!ready} className="h-14 w-14 rounded-full bg-orange-500 text-lg font-bold text-zinc-950 disabled:opacity-40" aria-label={playing ? "Pause" : "Play"}>
+            <button type="button" onClick={() => wsRef.current?.playPause()} disabled={!ready} className="h-14 w-14 rounded-full bg-brand-gradient text-lg font-bold text-white disabled:opacity-40" aria-label={playing ? "Pause" : "Play"}>
               {playing ? "❚❚" : "▶"}
             </button>
-            <button type="button" onClick={() => skip(SKIP_SECONDS)} disabled={!ready} className="h-11 w-11 rounded-full bg-zinc-800 text-sm text-zinc-200 disabled:opacity-40" aria-label="Forward 10 seconds">
+            <button type="button" onClick={() => skip(SKIP_SECONDS)} disabled={!ready} className="h-11 w-11 rounded-full bg-night-800 text-sm text-night-200 disabled:opacity-40" aria-label="Forward 10 seconds">
               +10
             </button>
           </div>
-          <span className="w-16 text-right font-mono text-sm tabular-nums text-zinc-500">{formatTime(duration)}</span>
+          <span className="w-16 text-right font-mono text-sm tabular-nums text-night-500">{formatTime(duration)}</span>
         </div>
       </div>
 
@@ -252,29 +252,29 @@ export function RecordingReview({ audioUrl, title, subtitle, comments, onListene
           placeholder="What did you hear? e.g. “Drums rush into the chorus”"
           rows={2}
           maxLength={4000}
-          className="w-full resize-none rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-zinc-100 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
+          className="w-full resize-none rounded-xl border border-night-700 bg-night-900 p-3 text-night-100 placeholder:text-night-500 focus:border-brand focus:outline-none"
         />
         <div className="flex items-center justify-between gap-2">
-          <label className="flex min-h-11 items-center gap-2 text-sm text-zinc-300">
+          <label className="flex min-h-11 items-center gap-2 text-sm text-night-300">
             <input
               type="checkbox"
               checked={isTimed}
               onChange={(e) => setIsTimed(e.target.checked)}
-              className="h-5 w-5 accent-orange-500"
+              className="h-5 w-5 accent-brand"
               aria-label="Comment at this moment"
             />
             {isTimed ? `At ${formatTime(anchorTime ?? currentTime)}` : "Whole recording"}
           </label>
-          <button type="submit" disabled={!draft.trim() || submitting} className="min-h-11 rounded-xl bg-orange-500 px-4 font-semibold text-zinc-950 disabled:opacity-40">
+          <button type="submit" disabled={!draft.trim() || submitting} className="min-h-11 rounded-xl bg-brand-gradient px-4 font-semibold text-white disabled:opacity-40">
             Comment
           </button>
         </div>
-        {submitError && <p className="text-sm text-red-400">{submitError}</p>}
+        {submitError && <p className="text-sm text-danger">{submitError}</p>}
       </form>
 
       {general.length > 0 && (
         <section>
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">On the whole take</h3>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-night-500">On the whole take</h3>
           <ul className="flex flex-col gap-2">
             {general.map((c) => (
               <CommentThread key={c.id} comment={c} replies={repliesTo.get(c.id) ?? []} {...actions} />
@@ -285,7 +285,7 @@ export function RecordingReview({ audioUrl, title, subtitle, comments, onListene
 
       {timed.length > 0 && (
         <section>
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Moments</h3>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-night-500">Moments</h3>
           <ul className="flex flex-col gap-2">
             {timed.map((c) => (
               <CommentThread
@@ -332,11 +332,11 @@ function CommentThread({
   };
 
   return (
-    <li id={`comment-${comment.id}`} className="flex flex-col gap-2 rounded-xl bg-zinc-900 p-3">
+    <li id={`comment-${comment.id}`} className="flex flex-col gap-2 rounded-xl bg-night-900 p-3">
       <CommentBody comment={comment} onSeek={onSeek} onReply={() => setReplying(true)} {...actions} />
 
       {replies.length > 0 && (
-        <ul className="ml-4 flex flex-col gap-2 border-l border-zinc-800 pl-3">
+        <ul className="ml-4 flex flex-col gap-2 border-l border-night-800 pl-3">
           {replies.map((r) => (
             <li key={r.id} id={`comment-${r.id}`}>
               <CommentBody comment={r} {...actions} />
@@ -346,7 +346,7 @@ function CommentThread({
       )}
 
       {replying && (
-        <form onSubmit={sendReply} className="ml-4 flex flex-col gap-2 border-l border-zinc-800 pl-3">
+        <form onSubmit={sendReply} className="ml-4 flex flex-col gap-2 border-l border-night-800 pl-3">
           <textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -354,14 +354,14 @@ function CommentThread({
             rows={2}
             maxLength={4000}
             autoFocus
-            className="w-full resize-none rounded-lg border border-zinc-700 bg-zinc-950 p-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
+            className="w-full resize-none rounded-lg border border-night-700 bg-night-950 p-2 text-sm text-night-100 placeholder:text-night-500 focus:border-brand focus:outline-none"
           />
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p className="text-sm text-danger">{error}</p>}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setReplying(false)} className="min-h-11 rounded-lg px-3 text-sm text-zinc-400 hover:text-zinc-200">
+            <button type="button" onClick={() => setReplying(false)} className="min-h-11 rounded-lg px-3 text-sm text-night-400 hover:text-night-200">
               Cancel
             </button>
-            <button type="submit" disabled={!draft.trim() || sending} className="min-h-11 rounded-lg bg-orange-500 px-4 text-sm font-semibold text-zinc-950 disabled:opacity-40">
+            <button type="submit" disabled={!draft.trim() || sending} className="min-h-11 rounded-lg bg-brand-gradient px-4 text-sm font-semibold text-white disabled:opacity-40">
               Reply
             </button>
           </div>
@@ -414,14 +414,14 @@ function CommentBody({
   return (
     <div className="flex gap-3">
       {comment.timestamp_seconds != null && (
-        <button type="button" onClick={onSeek} className="h-fit shrink-0 rounded-md bg-amber-400/15 px-2 py-1 font-mono text-xs text-amber-300">
+        <button type="button" onClick={onSeek} className="h-fit shrink-0 rounded-md bg-brand/15 px-2 py-1 font-mono text-xs text-brand-lighter">
           {formatTime(comment.timestamp_seconds)}
         </button>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="flex flex-wrap items-center gap-1 text-xs text-zinc-500">
+        <p className="flex flex-wrap items-center gap-1 text-xs text-night-500">
           {comment.author_instrument && <InstrumentIcon instrument={comment.author_instrument} className="h-4 w-4" />}
-          <span className="text-zinc-400">{comment.author_name ?? "Someone"}</span>
+          <span className="text-night-400">{comment.author_name ?? "Someone"}</span>
           <span aria-hidden>·</span>
           <PostedAt iso={comment.created_at} />
           {comment.edited_at && <span>(edited)</span>}
@@ -435,27 +435,27 @@ function CommentBody({
               rows={2}
               maxLength={4000}
               autoFocus
-              className="w-full resize-none rounded-lg border border-zinc-700 bg-zinc-950 p-2 text-sm text-zinc-100 focus:border-orange-500 focus:outline-none"
+              className="w-full resize-none rounded-lg border border-night-700 bg-night-950 p-2 text-sm text-night-100 focus:border-brand focus:outline-none"
             />
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setEditing(false)} className="min-h-11 rounded-lg px-3 text-sm text-zinc-400 hover:text-zinc-200">
+              <button type="button" onClick={() => setEditing(false)} className="min-h-11 rounded-lg px-3 text-sm text-night-400 hover:text-night-200">
                 Cancel
               </button>
-              <button type="submit" disabled={!draft.trim() || busy} className="min-h-11 rounded-lg bg-orange-500 px-4 text-sm font-semibold text-zinc-950 disabled:opacity-40">
+              <button type="submit" disabled={!draft.trim() || busy} className="min-h-11 rounded-lg bg-brand-gradient px-4 text-sm font-semibold text-white disabled:opacity-40">
                 Save
               </button>
             </div>
           </form>
         ) : (
-          <p className="whitespace-pre-wrap break-words text-zinc-100">{comment.body}</p>
+          <p className="whitespace-pre-wrap break-words text-night-100">{comment.body}</p>
         )}
 
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
 
         {!editing && (onReply || own) && (
-          <div className="-ml-2 flex gap-1 text-xs text-zinc-500">
+          <div className="-ml-2 flex gap-1 text-xs text-night-500">
             {onReply && (
-              <button type="button" onClick={onReply} className="min-h-8 rounded px-2 hover:text-zinc-200">
+              <button type="button" onClick={onReply} className="min-h-8 rounded px-2 hover:text-night-200">
                 Reply
               </button>
             )}
@@ -467,11 +467,11 @@ function CommentBody({
                     setDraft(comment.body);
                     setEditing(true);
                   }}
-                  className="min-h-8 rounded px-2 hover:text-zinc-200"
+                  className="min-h-8 rounded px-2 hover:text-night-200"
                 >
                   Edit
                 </button>
-                <button type="button" onClick={remove} disabled={busy} className="min-h-8 rounded px-2 hover:text-red-400">
+                <button type="button" onClick={remove} disabled={busy} className="min-h-8 rounded px-2 hover:text-danger">
                   Delete
                 </button>
               </>

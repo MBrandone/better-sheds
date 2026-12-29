@@ -17,7 +17,7 @@ export function NewSongForm({ bandSlug }: { bandSlug: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="min-h-11 rounded-xl border border-dashed border-zinc-700 px-4 py-2 text-sm text-zinc-300 hover:border-orange-500"
+        className="min-h-11 rounded-xl border border-dashed border-night-700 px-4 py-2 text-sm text-night-300 hover:border-brand"
       >
         ＋ New song
       </button>
@@ -37,14 +37,14 @@ export function NewSongForm({ bandSlug }: { bandSlug: string }) {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 rounded-xl border border-zinc-800 p-3">
+    <form onSubmit={submit} className="flex flex-col gap-3 rounded-xl border border-night-800 p-3">
       <SongFields title={title} notes={notes} onTitle={setTitle} onNotes={setNotes} disabled={saving} autoFocus />
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-sm text-zinc-400 hover:text-zinc-200">
+        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-sm text-night-400 hover:text-night-200">
           Cancel
         </button>
-        <button type="submit" disabled={!title.trim() || saving} className="rounded-lg bg-orange-500 px-4 py-2 font-semibold text-zinc-950 disabled:opacity-40">
+        <button type="submit" disabled={!title.trim() || saving} className="rounded-lg bg-brand-gradient px-4 py-2 font-semibold text-white disabled:opacity-40">
           Add song
         </button>
       </div>

@@ -41,24 +41,24 @@ async function Home() {
     <>
       <header className="flex items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold uppercase tracking-widest text-orange-500">Better Sheds</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-brand-light">Better Sheds</p>
           <h1 className="text-3xl font-bold">{band.name}</h1>
         </div>
         <UploadButton
           bandSlug={band.slug}
           songs={uploadSongs}
           label="＋ Upload"
-          className="flex min-h-11 items-center rounded-xl bg-orange-500 px-4 font-semibold text-zinc-950"
+          className="flex min-h-11 items-center rounded-xl bg-brand-gradient px-4 font-semibold text-white"
         />
       </header>
 
       {person && (
         <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">
-            To listen{toListen.length > 0 && <span className="text-orange-500"> · {toListen.length}</span>}
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-night-400">
+            To listen{toListen.length > 0 && <span className="text-brand-light"> · {toListen.length}</span>}
           </h2>
           {toListen.length === 0 ? (
-            <p className="text-sm text-zinc-500">You&apos;re all caught up.</p>
+            <p className="text-sm text-night-500">You&apos;re all caught up.</p>
           ) : (
             <ul className="flex flex-col gap-2">
               {toListen.map((r) => (
@@ -72,7 +72,7 @@ async function Home() {
       )}
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Songs</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-night-400">Songs</h2>
         <ul className="flex flex-col gap-2">
           {songs.map((song) => {
             const latest = song.recordings.toSorted(byNewest)[0];
@@ -81,13 +81,13 @@ async function Home() {
               <li key={song.id}>
                 <Link
                   href={`/songs/${song.id}`}
-                  className="flex min-h-14 items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 hover:bg-zinc-800"
+                  className="flex min-h-14 items-center gap-3 rounded-xl bg-night-900 px-4 py-3 hover:bg-night-800"
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-semibold">{song.title}</span>
-                    {song.notes && <span className="truncate text-xs text-zinc-500">{song.notes}</span>}
+                    {song.notes && <span className="truncate text-xs text-night-500">{song.notes}</span>}
                   </span>
-                  <span className="shrink-0 text-right text-xs text-zinc-500">
+                  <span className="shrink-0 text-right text-xs text-night-500">
                     {count === 0 ? "No recordings" : count === 1 ? "1 recording" : `${count} recordings`}
                     {latest && (
                       <>

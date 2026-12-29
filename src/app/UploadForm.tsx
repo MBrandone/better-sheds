@@ -77,7 +77,7 @@ export function UploadForm({ bandSlug, songs, fixedSong, onCancel, onBusyChange 
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
-      <label className="flex flex-col gap-1 text-sm text-zinc-300">
+      <label className="flex flex-col gap-1 text-sm text-night-300">
         Recording
         <input
           type="file"
@@ -85,7 +85,7 @@ export function UploadForm({ bandSlug, songs, fixedSong, onCancel, onBusyChange 
           required
           disabled={busy}
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="text-sm text-zinc-400 file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-zinc-800 file:px-4 file:py-2 file:text-zinc-100"
+          className="text-sm text-night-400 file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-night-800 file:px-4 file:py-2 file:text-night-100"
         />
       </label>
 
@@ -102,7 +102,7 @@ export function UploadForm({ bandSlug, songs, fixedSong, onCancel, onBusyChange 
       )}
 
       <div className="flex flex-wrap gap-4">
-        <label className="flex flex-col gap-1 text-sm text-zinc-300">
+        <label className="flex flex-col gap-1 text-sm text-night-300">
           Rehearsal date
           <input
             type="date"
@@ -114,9 +114,9 @@ export function UploadForm({ bandSlug, songs, fixedSong, onCancel, onBusyChange 
             className={`${inputClass} w-fit`}
           />
         </label>
-        <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm text-zinc-300">
+        <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm text-night-300">
           <span>
-            Label <span className="text-xs text-zinc-500">optional</span>
+            Label <span className="text-xs text-night-500">optional</span>
           </span>
           <input
             value={label}
@@ -131,22 +131,22 @@ export function UploadForm({ bandSlug, songs, fixedSong, onCancel, onBusyChange 
 
       {state.step === "uploading" && (
         <div className="flex flex-col gap-1">
-          <div className="h-1.5 overflow-hidden rounded-full bg-zinc-800" role="progressbar" aria-label="Upload" aria-valuenow={state.percent} aria-valuemin={0} aria-valuemax={100}>
-            <div className="h-full rounded-full bg-orange-500 transition-[width]" style={{ width: `${state.percent}%` }} />
+          <div className="h-1.5 overflow-hidden rounded-full bg-night-800" role="progressbar" aria-label="Upload" aria-valuenow={state.percent} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${state.percent}%` }} />
           </div>
-          <p className="text-xs text-zinc-500">Uploading… {state.percent}%</p>
+          <p className="text-xs text-night-500">Uploading… {state.percent}%</p>
         </div>
       )}
-      {state.step === "error" && <p className="text-sm text-red-400">{state.message}</p>}
+      {state.step === "error" && <p className="text-sm text-danger">{state.message}</p>}
 
       <div className="flex items-center justify-end gap-2">
-        <button type="button" onClick={onCancel} disabled={busy} className="min-h-11 rounded-lg px-4 text-zinc-400 hover:text-zinc-200 disabled:opacity-40">
+        <button type="button" onClick={onCancel} disabled={busy} className="min-h-11 rounded-lg px-4 text-night-400 hover:text-night-200 disabled:opacity-40">
           Cancel
         </button>
         <button
           type="submit"
           disabled={!file || !choice || !recordedOn || busy}
-          className="min-h-11 rounded-xl bg-orange-500 px-5 font-semibold text-zinc-950 disabled:opacity-40"
+          className="min-h-11 rounded-xl bg-brand-gradient px-5 font-semibold text-white disabled:opacity-40"
         >
           {state.step === "error" ? "Retry" : "Upload"}
         </button>
@@ -177,15 +177,15 @@ function SongPicker({
 
   if (choice) {
     return (
-      <div className="flex flex-col gap-1 text-sm text-zinc-300">
+      <div className="flex flex-col gap-1 text-sm text-night-300">
         Song
-        <div className="flex min-h-11 items-center justify-between gap-2 rounded-lg border border-orange-500 bg-orange-500/10 px-3 py-2">
-          <span className="font-semibold text-zinc-100">
+        <div className="flex min-h-11 items-center justify-between gap-2 rounded-lg border border-brand bg-brand/10 px-3 py-2">
+          <span className="font-semibold text-night-100">
             {choice.title}
-            {choice.kind === "new" && <span className="font-normal text-orange-400"> · new song</span>}
+            {choice.kind === "new" && <span className="font-normal text-brand-lighter"> · new song</span>}
           </span>
           {!disabled && (
-            <button type="button" onClick={() => onChange(null)} className="text-sm text-zinc-400 hover:text-zinc-200">
+            <button type="button" onClick={() => onChange(null)} className="text-sm text-night-400 hover:text-night-200">
               Change
             </button>
           )}
@@ -195,7 +195,7 @@ function SongPicker({
   }
 
   return (
-    <div className="flex flex-col gap-1 text-sm text-zinc-300">
+    <div className="flex flex-col gap-1 text-sm text-night-300">
       <label htmlFor="song-search">Song</label>
       <input
         id="song-search"
@@ -206,13 +206,13 @@ function SongPicker({
         maxLength={120}
         className={inputClass}
       />
-      <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto rounded-lg border border-zinc-800 p-1">
+      <ul className="flex max-h-64 flex-col gap-1 overflow-y-auto rounded-lg border border-night-800 p-1">
         {typed && !exact && (
           <li>
             <button
               type="button"
               onClick={() => onChange({ kind: "new", title: typed })}
-              className="flex min-h-11 w-full items-center rounded-md px-3 text-left text-orange-400 hover:bg-zinc-800"
+              className="flex min-h-11 w-full items-center rounded-md px-3 text-left text-brand-lighter hover:bg-night-800"
             >
               ＋ New song “{typed}”
             </button>
@@ -223,13 +223,13 @@ function SongPicker({
             <button
               type="button"
               onClick={() => onChange({ kind: "existing", ...s })}
-              className="flex min-h-11 w-full items-center rounded-md px-3 text-left text-zinc-100 hover:bg-zinc-800"
+              className="flex min-h-11 w-full items-center rounded-md px-3 text-left text-night-100 hover:bg-night-800"
             >
               {s.title}
             </button>
           </li>
         ))}
-        {matches.length === 0 && !typed && <li className="px-3 py-2 text-zinc-500">No songs yet. Type a title to create one.</li>}
+        {matches.length === 0 && !typed && <li className="px-3 py-2 text-night-500">No songs yet. Type a title to create one.</li>}
       </ul>
     </div>
   );

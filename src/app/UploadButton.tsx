@@ -56,7 +56,7 @@ export function UploadButton({ bandSlug, songs, song, label, className }: Props)
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
-        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-zinc-900 p-0 text-zinc-100 backdrop:bg-zinc-950/80"
+        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-night-900 p-0 text-night-100 backdrop:bg-night-950/80"
       >
         {open && (
           <div className="flex flex-col gap-5 p-5">
@@ -64,7 +64,7 @@ export function UploadButton({ bandSlug, songs, song, label, className }: Props)
               <h2 id="upload-title" className="text-xl font-bold">
                 Upload a recording
               </h2>
-              <button type="button" onClick={close} aria-label="Close" className="h-11 w-11 rounded-full text-xl text-zinc-400 hover:text-zinc-100">
+              <button type="button" onClick={close} aria-label="Close" className="h-11 w-11 rounded-full text-xl text-night-400 hover:text-night-100">
                 ×
               </button>
             </div>

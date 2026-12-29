@@ -39,11 +39,11 @@ async function Recording({ params }: { params: Params }) {
   return (
     <>
       <header className="flex flex-col gap-1">
-        <Link href={`/songs/${recording.song_id}`} className="w-fit text-sm text-zinc-400 hover:text-zinc-200">
+        <Link href={`/songs/${recording.song_id}`} className="w-fit text-sm text-night-400 hover:text-night-200">
           ← All recordings
         </Link>
         <h1 className="text-2xl font-bold">{recording.song_title}</h1>
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-night-400">
           Rehearsal of {formatDate(recording.recorded_on)}
           {recording.label && <> · {recording.label}</>}
           {recording.uploader_name && <> · uploaded by {recording.uploader_name}</>}

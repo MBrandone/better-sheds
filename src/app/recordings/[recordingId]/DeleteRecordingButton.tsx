@@ -10,7 +10,7 @@ export function DeleteRecordingButton({ action }: { action: () => Promise<void> 
       }}
       className="flex justify-center"
     >
-      <button type="submit" className="min-h-11 rounded-lg px-4 text-sm text-red-400 hover:text-red-300">
+      <button type="submit" className="min-h-11 rounded-lg px-4 text-sm text-danger hover:text-danger-light">
         Delete this recording
       </button>
     </form>

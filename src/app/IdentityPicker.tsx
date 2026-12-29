@@ -21,9 +21,9 @@ export function IdentityPicker({ bandName, members, action }: Props) {
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-semibold uppercase tracking-widest text-orange-500">{bandName}</p>
+        <p className="text-sm font-semibold uppercase tracking-widest text-brand-light">{bandName}</p>
         <h1 id="who-are-you" className="text-3xl font-bold">Who are you?</h1>
-        <p className="text-sm text-zinc-400">We&apos;ll remember it on this device.</p>
+        <p className="text-sm text-night-400">We&apos;ll remember it on this device.</p>
       </div>
 
       <form action={action} className="flex flex-col gap-2">
@@ -40,7 +40,7 @@ export function IdentityPicker({ bandName, members, action }: Props) {
           maxLength={40}
           placeholder="Not in the list? Your name"
           aria-label="Your name"
-          className="min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-zinc-100 placeholder:text-zinc-500 focus:border-orange-500 focus:outline-none"
+          className="min-w-0 flex-1 rounded-xl border border-night-700 bg-night-950 px-4 py-3 text-night-100 placeholder:text-night-500 focus:border-brand focus:outline-none"
         />
         <AddButton disabled={!newName.trim()} />
       </form>
@@ -56,9 +56,9 @@ function MemberButton({ member }: { member: Person }) {
       name="personId"
       value={member.id}
       disabled={pending}
-      className="flex items-center gap-3 rounded-xl border border-zinc-700 px-4 py-3 text-left text-lg font-semibold hover:border-orange-500 focus:border-orange-500 focus:outline-none disabled:opacity-60"
+      className="flex items-center gap-3 rounded-xl border border-night-700 px-4 py-3 text-left text-lg font-semibold hover:border-brand focus:border-brand focus:outline-none disabled:opacity-60"
     >
-      {member.instrument && <InstrumentIcon instrument={member.instrument} className="h-6 w-6 text-zinc-400" />}
+      {member.instrument && <InstrumentIcon instrument={member.instrument} className="h-6 w-6 text-night-400" />}
       {member.name}
     </button>
   );
@@ -67,7 +67,7 @@ function MemberButton({ member }: { member: Person }) {
 function AddButton({ disabled }: { disabled: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={disabled || pending} className="rounded-xl bg-zinc-800 px-4 font-semibold text-zinc-100 disabled:opacity-40">
+    <button type="submit" disabled={disabled || pending} className="rounded-xl bg-night-800 px-4 font-semibold text-night-100 disabled:opacity-40">
       Add
     </button>
   );

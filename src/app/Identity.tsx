@@ -27,15 +27,15 @@ async function CurrentPerson() {
 
   if (person) {
     return (
-      <div className="mx-auto flex h-12 w-full max-w-2xl items-center justify-end gap-2 px-4 text-sm text-zinc-400">
+      <div className="mx-auto flex h-12 w-full max-w-2xl items-center justify-end gap-2 px-4 text-sm text-night-400">
         <RefreshOnReturn />
         <span className="flex items-center gap-1.5">
           You&apos;re
-          {person.instrument && <InstrumentIcon instrument={person.instrument} className="h-5 w-5 text-zinc-300" />}
-          <span className="font-semibold text-zinc-200">{person.name}</span>
+          {person.instrument && <InstrumentIcon instrument={person.instrument} className="h-5 w-5 text-night-300" />}
+          <span className="font-semibold text-night-200">{person.name}</span>
         </span>
         <form action={forgetIdentity.bind(null, band.slug)}>
-          <button type="submit" className="rounded-md px-2 py-1 text-zinc-500 underline-offset-2 hover:text-zinc-200 hover:underline">
+          <button type="submit" className="rounded-md px-2 py-1 text-night-500 underline-offset-2 hover:text-night-200 hover:underline">
             Not you?
           </button>
         </form>
@@ -45,7 +45,7 @@ async function CurrentPerson() {
 
   const members = await getBandMembers(band.id);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/95 px-6 py-8" role="dialog" aria-modal="true" aria-labelledby="who-are-you">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-night-950/95 px-6 py-8" role="dialog" aria-modal="true" aria-labelledby="who-are-you">
       <IdentityPicker bandName={band.name} members={members} action={chooseIdentity.bind(null, band.slug)} />
     </div>
   );

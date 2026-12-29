@@ -38,18 +38,18 @@ export function SongHeader({ bandSlug, song }: Props) {
 
   if (editing) {
     return (
-      <form onSubmit={save} className="flex flex-col gap-3 rounded-xl border border-zinc-800 p-3">
+      <form onSubmit={save} className="flex flex-col gap-3 rounded-xl border border-night-800 p-3">
         <SongFields title={title} notes={notes} onTitle={setTitle} onNotes={setNotes} disabled={saving} autoFocus />
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
         <div className="flex items-center justify-between gap-2">
-          <button type="button" onClick={archive} disabled={saving} className="rounded-lg px-3 py-2 text-sm text-red-400 hover:text-red-300">
+          <button type="button" onClick={archive} disabled={saving} className="rounded-lg px-3 py-2 text-sm text-danger hover:text-danger-light">
             Archive song
           </button>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setEditing(false)} className="rounded-lg px-3 py-2 text-sm text-zinc-400 hover:text-zinc-200">
+            <button type="button" onClick={() => setEditing(false)} className="rounded-lg px-3 py-2 text-sm text-night-400 hover:text-night-200">
               Cancel
             </button>
-            <button type="submit" disabled={!title.trim() || saving} className="rounded-lg bg-orange-500 px-4 py-2 font-semibold text-zinc-950 disabled:opacity-40">
+            <button type="submit" disabled={!title.trim() || saving} className="rounded-lg bg-brand-gradient px-4 py-2 font-semibold text-white disabled:opacity-40">
               Save
             </button>
           </div>
@@ -62,11 +62,11 @@ export function SongHeader({ bandSlug, song }: Props) {
     <header className="flex flex-col gap-1">
       <div className="flex items-start justify-between gap-3">
         <h1 className="text-3xl font-bold">{song.title}</h1>
-        <button type="button" onClick={startEditing} className="min-h-11 shrink-0 rounded-lg px-3 text-sm text-zinc-400 hover:text-zinc-200">
+        <button type="button" onClick={startEditing} className="min-h-11 shrink-0 rounded-lg px-3 text-sm text-night-400 hover:text-night-200">
           Edit
         </button>
       </div>
-      {song.notes && <p className="whitespace-pre-wrap break-words text-sm text-zinc-400">{linkify(song.notes)}</p>}
+      {song.notes && <p className="whitespace-pre-wrap break-words text-sm text-night-400">{linkify(song.notes)}</p>}
     </header>
   );
 }
@@ -75,7 +75,7 @@ export function SongHeader({ bandSlug, song }: Props) {
 function linkify(text: string) {
   return text.split(/(https?:\/\/\S+)/g).map((part, i) =>
     i % 2 === 1 ? (
-      <a key={i} href={part} target="_blank" rel="noreferrer" className="text-orange-400 underline underline-offset-2">
+      <a key={i} href={part} target="_blank" rel="noreferrer" className="text-brand-lighter underline underline-offset-2">
         {part}
       </a>
     ) : (

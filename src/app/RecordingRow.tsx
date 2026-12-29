@@ -21,23 +21,23 @@ export function RecordingRow({
   return (
     <Link
       href={`/recordings/${r.id}`}
-      className="flex min-h-14 items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 hover:bg-zinc-800"
+      className="flex min-h-14 items-center gap-3 rounded-xl bg-night-900 px-4 py-3 hover:bg-night-800"
     >
       <span
-        className={`h-2.5 w-2.5 shrink-0 rounded-full ${listened ? "bg-transparent" : "bg-orange-500"}`}
+        className={`h-2.5 w-2.5 shrink-0 rounded-full ${listened ? "bg-transparent" : "bg-brand"}`}
         aria-label={listened ? "Listened" : "Not listened yet"}
         role="img"
       />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-semibold">
           {showSong ? r.song_title : formatDate(r.recorded_on)}
-          {r.label && <span className="font-normal text-zinc-400"> · {r.label}</span>}
+          {r.label && <span className="font-normal text-night-400"> · {r.label}</span>}
         </span>
-        <span className="truncate text-xs text-zinc-500">
+        <span className="truncate text-xs text-night-500">
           {[showSong && formatDate(r.recorded_on), ...details].filter(Boolean).join(" · ")}
         </span>
       </span>
-      {listened && <span className="text-xs text-zinc-500">✓ Listened</span>}
+      {listened && <span className="text-xs text-night-500">✓ Listened</span>}
     </Link>
   );
 }
