@@ -40,7 +40,7 @@ async function Song({ params }: { params: PageProps<"/songs/[songId]">["params"]
   return (
     <>
       <Link href="/" className="w-fit text-sm text-zinc-400 hover:text-zinc-200">
-        ← {band.name}
+        ← All songs
       </Link>
       <SongHeader bandSlug={band.slug} song={{ id: song.id, title: song.title, notes: song.notes }} />
 
