@@ -1,12 +1,10 @@
 import "server-only";
-import { createAdminClient, isSupabaseConfigured } from "@/lib/supabase/admin";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Where audio files live. With Supabase configured, a private Storage bucket:
- * the phone uploads straight to it with a signed upload URL, so files don't
- * pass through (and aren't size-limited by) our server, and playback uses
- * short-lived signed URLs. Without it (local development), the server's memory,
- * served by /dev-storage.
+ * Where audio files live: a private Supabase Storage bucket. The phone uploads
+ * straight to it with a signed upload URL, so files don't pass through (and
+ * aren't size-limited by) our server, and playback uses short-lived signed URLs.
  */
 export type AudioStorage = {
   /** Where the browser sends the file: a PUT of the raw file with these headers. */
@@ -55,37 +53,4 @@ function createSupabaseStorage(): AudioStorage {
   };
 }
 
-// ---------------------------------------------------------------------------
-// In memory, for local development without Supabase
-// ---------------------------------------------------------------------------
-
-type MemoryFiles = {
-  files: Map<string, { bytes: Uint8Array<ArrayBuffer>; contentType: string }>;
-  /** One-time upload tokens: token -> the path and type it allows. */
-  uploads: Map<string, { path: string; contentType: string }>;
-};
-
-const globalForStorage = globalThis as typeof globalThis & { __betterShedsFiles?: MemoryFiles };
-export const memoryFiles = (globalForStorage.__betterShedsFiles ??= { files: new Map(), uploads: new Map() });
-
-function createMemoryStorage(): AudioStorage {
-  const { files, uploads } = memoryFiles;
-  return {
-    async createUpload(path, contentType) {
-      const token = crypto.randomUUID();
-      uploads.set(token, { path, contentType });
-      return { url: `/dev-storage/${path}?token=${token}`, headers: { "content-type": contentType } };
-    },
-    async sizeOf(path) {
-      return files.get(path)?.bytes.byteLength ?? null;
-    },
-    async playbackUrl(path) {
-      return `/dev-storage/${path}`;
-    },
-    async remove(path) {
-      files.delete(path);
-    },
-  };
-}
-
-export const audioStorage: AudioStorage = isSupabaseConfigured ? createSupabaseStorage() : createMemoryStorage();
+export const audioStorage: AudioStorage = createSupabaseStorage();

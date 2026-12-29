@@ -3,8 +3,7 @@ import type { Instrument } from "@/lib/instruments";
 import type { Band, Comment, Person, Song } from "@/lib/types";
 
 /**
- * Where the app keeps its data: Supabase Postgres (supabase.ts) when it is
- * configured, otherwise the server's memory (memory.ts, local development only).
+ * Where the app keeps its data: Supabase Postgres (supabase.ts).
  * Audio files are kept apart, in `@/lib/storage`.
  *
  * Methods throw StoreError for problems the user can fix (e.g. a duplicate song title).

@@ -1,14 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
-/** Without these, the app keeps its data in memory (local development only). */
-export const isSupabaseConfigured = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
-
-// On Vercel, silently falling back to memory would lose every upload: fail loudly instead.
-if (process.env.VERCEL && !isSupabaseConfigured) {
-  throw new Error("Set SUPABASE_URL and SUPABASE_SECRET_KEY in the Vercel project's environment variables.");
-}
-
 /**
  * Server-side Supabase client using the secret key.
  *
@@ -18,7 +10,11 @@ if (process.env.VERCEL && !isSupabaseConfigured) {
  * (RLS enabled with no policies = anonymous access denied).
  */
 export function createAdminClient() {
-  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+  const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
+    throw new Error("Set SUPABASE_URL and SUPABASE_SECRET_KEY (in .env.local, or in the Vercel project's settings).");
+  }
+  return createClient(SUPABASE_URL, SUPABASE_SECRET_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

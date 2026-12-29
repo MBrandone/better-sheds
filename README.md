@@ -11,7 +11,7 @@ A mobile-first web app that helps a band **listen back to rehearsal recordings**
 
 ## Status
 
-The **MVP (PRD section 4.1)** works. Data is kept in **Supabase** (Postgres for songs, comments and listens; a private Storage bucket for audio) when it is configured, and in the server's memory otherwise (local development only: lost on restart). On Vercel, the app refuses to start without Supabase.
+The **MVP (PRD section 4.1)** works. Data is kept in **Supabase** (Postgres for songs, comments and listens; a private Storage bucket for audio), which the app needs, locally as on Vercel.
 
 - `/`: the Final Girl band page (seeded by the migration; the band is set in `src/lib/band.ts`): "Who are you?" (pick or add your name, then your instrument), **To listen**, songs, ＋ New song, ＋ Upload (a modal: file, song with search, recently used first, or create; date, label, progress and retry)
 - `/songs/<id>`: notes, rename, archive, ＋ Upload a recording to this song, every recording newest first (uploader, duration, comments, listened)
@@ -25,7 +25,7 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-No setup is needed: without Supabase, the app runs in memory. To use Supabase (required on Vercel):
+The app needs a Supabase project, locally as on Vercel:
 
 1. Create a free project at supabase.com, then apply the schema with `npm run db:push` (the first time, run `npx supabase login`; it asks for the database password). Or paste `supabase/migrations/0001_init.sql` into the SQL editor. This creates the tables, the private `recordings` storage bucket, and the Final Girl band with its members and songs.
 2. Copy `.env.example` to `.env.local` and fill in `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (Project Settings → API Keys). On Vercel, set the same two variables in the project's settings.
@@ -39,8 +39,8 @@ docs/                      PRD and tech stack
 supabase/migrations/       SQL schema + RLS policies
 src/app/                   Next.js routes (App Router)
 src/components/            UI components (RecordingReview = player + comments)
-src/lib/store/             Data access: one interface, a Supabase and an in-memory implementation
-src/lib/storage.ts         Audio files: signed upload & playback URLs (Supabase Storage, or memory)
+src/lib/store/             Data access: one interface, implemented on Supabase
+src/lib/storage.ts         Audio files: signed upload & playback URLs (Supabase Storage)
 src/lib/supabase/admin.ts  Server-side Supabase client (secret key)
 src/lib/instruments.ts     Instruments a bandmate can pick (icons in src/components/InstrumentIcon.tsx)
 ```
