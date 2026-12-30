@@ -263,7 +263,7 @@ export function RecordingReview({ audioUrl, title, subtitle, comments, onListene
           value={draft}
           onChange={(e) => onDraftChange(e.target.value)}
           onBlur={onDraftBlur}
-          placeholder="What did you hear? e.g. “Drums rush into the chorus”"
+          placeholder="What did you hear?"
           rows={2}
           maxLength={4000}
           className="w-full resize-none rounded-xl border border-night-700 bg-night-900 p-3 text-night-100 placeholder:text-night-500 focus:border-brand focus:outline-none"

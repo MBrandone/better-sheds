@@ -129,7 +129,6 @@ export function UploadForm({ bandSlug, songs, fixedSong, onCancel, onBusyChange 
           onChange={(e) => setLabel(e.target.value)}
           maxLength={80}
           disabled={busy}
-          placeholder="e.g. new intro, slower"
           className={inputClass}
         />
       </label>
