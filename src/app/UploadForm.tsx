@@ -87,6 +87,12 @@ export function UploadForm({ bandSlug, songs, fixedSong, onCancel, onBusyChange 
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           className="text-sm text-night-400 file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-night-800 file:px-4 file:py-2 file:text-night-100"
         />
+        {/* iOS keeps Voice Memos out of the Files app, so the picker can't see them. */}
+        {isIOS() && (
+          <span className="text-xs text-night-500">
+            From Voice Memos: tap ⋯ on the recording, then Save to Files, then pick it here.
+          </span>
+        )}
       </label>
 
       {!fixedSong && (
@@ -244,6 +250,12 @@ function normalize(text: string) {
 function today() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** iPhone or iPad (iPadOS reports itself as a Mac, but with touch). Only called client-side: the form renders after a tap. */
+function isIOS() {
+  if (typeof navigator === "undefined") return false;
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
 
 /** An upload refused by storage, with a message for the user. */
