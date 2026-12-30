@@ -191,9 +191,19 @@ export function RecordingReview({ audioUrl, title, subtitle, comments, onListene
   };
 
   // Freeze the timestamp when the user starts typing, so it doesn't drift while they write.
+  // Emptied again, it follows the playback.
   const onDraftChange = (value: string) => {
     if (draft === "" && value !== "") setAnchorTime(wsRef.current?.getCurrentTime() ?? 0);
+    if (value === "") setAnchorTime(null);
     setDraft(value);
+  };
+
+  // Left without a comment (a phone keyboard may have typed a space or a suggestion):
+  // let the timestamp follow the playback again.
+  const onDraftBlur = () => {
+    if (draft.trim()) return;
+    setDraft("");
+    setAnchorTime(null);
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -252,6 +262,7 @@ export function RecordingReview({ audioUrl, title, subtitle, comments, onListene
         <textarea
           value={draft}
           onChange={(e) => onDraftChange(e.target.value)}
+          onBlur={onDraftBlur}
           placeholder="What did you hear? e.g. “Drums rush into the chorus”"
           rows={2}
           maxLength={4000}
