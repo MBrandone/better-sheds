@@ -53,7 +53,7 @@ export function ToListen({ recordings }: { recordings: RecordingSummary[] }) {
 /** A recording to listen to, as a small card: date, song, label, duration and comments. */
 function RecordingCard({ recording: r }: { recording: RecordingSummary }) {
   return (
-    <Link href={`/recordings/${r.id}`} className="flex h-full min-h-26 flex-col gap-1.5 rounded-xl bg-night-900 p-2.5 hover:bg-night-800">
+    <Link href={`/recordings/${r.id}`} prefetch={true} className="flex h-full min-h-26 flex-col gap-1.5 rounded-xl bg-night-900 p-2.5 hover:bg-night-800">
       <span className="flex items-center gap-1.5 text-xs text-night-400">
         <span className="h-2 w-2 shrink-0 rounded-full bg-brand" aria-label="Not listened yet" role="img" />
         {formatShortDate(r.recorded_on)}

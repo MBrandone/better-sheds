@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { store } from "@/lib/store";
+import { readBand, readMembers } from "@/lib/reads";
 import type { Band, Person } from "@/lib/types";
 
 /** Who is using the app on this device, per band. There is no login: picking a name sets this cookie. */
@@ -15,9 +15,9 @@ export const BAND_SLUG = "final-girl";
 /** 400 days is the longest browsers keep a cookie. It is renewed whenever the name is picked again. */
 export const PERSON_COOKIE_MAX_AGE = 400 * 24 * 60 * 60;
 
-export const getBand = cache((slug: string): Promise<Band | null> => store.getBand(slug));
+export const getBand = cache((slug: string): Promise<Band | null> => readBand(slug));
 
-export const getBandMembers = cache((bandId: string): Promise<Person[]> => store.listMembers(bandId));
+export const getBandMembers = cache((bandId: string): Promise<Person[]> => readMembers(bandId));
 
 /** The band member picked on this device, or null if none (or the cookie is stale). */
 export const getCurrentPerson = cache(async (band: Band): Promise<Person | null> => {

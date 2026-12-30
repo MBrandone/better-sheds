@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { BAND_SLUG, getBand, getBandMembers, getCurrentPerson } from "@/lib/band";
 import { InstrumentIcon } from "@/components/InstrumentIcon";
@@ -20,7 +19,6 @@ export function Identity() {
 }
 
 async function CurrentPerson() {
-  await connection();
   const band = await getBand(BAND_SLUG);
   if (!band) notFound();
   const person = await getCurrentPerson(band);

@@ -18,6 +18,8 @@ export type Store = {
   /** Songs that aren't archived, with their recordings. */
   listSongs(bandId: string): Promise<SongWithRecordings[]>;
   getSong(bandId: string, songId: string): Promise<Song | null>;
+  /** A song that isn't archived, with its recordings. */
+  getSongWithRecordings(bandId: string, songId: string): Promise<SongWithRecordings | null>;
   /** Adding the title of an archived song brings that song back. */
   addSong(bandId: string, input: SongInput): Promise<Song>;
   updateSong(bandId: string, songId: string, input: SongInput): Promise<Song>;

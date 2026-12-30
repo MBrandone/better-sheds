@@ -1,16 +1,18 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { refresh } from "next/cache";
+import { revalidateTag, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { store, StoreError } from "@/lib/store";
 import { audioTypeFor, extensionFor, MAX_UPLOAD_BYTES, TOO_BIG_MESSAGE } from "@/lib/audio";
 import { audioStorage, recordingPath, type UploadTarget } from "@/lib/storage";
+import { TAGS } from "@/lib/reads";
 import { getBand, getBandMembers, getCurrentPerson, PERSON_COOKIE_MAX_AGE, personCookieName } from "@/lib/band";
 import type { Band, Comment, Person, Song } from "@/lib/types";
 
 // There is no login (see docs/PRD.md, E1): anyone with the URL may call these.
 // Each action still checks that what it touches belongs to the band in the URL.
+// Each write also expires the cached reads it changes (see lib/reads.ts).
 
 export type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -42,6 +44,7 @@ export async function chooseIdentity(bandSlug: string, formData: FormData) {
   if (newName) {
     if (newName.length > 40) throw new Error("A name is at most 40 characters long");
     person = await store.addPerson(band.id, newName);
+    updateTag(TAGS.members);
   } else {
     const personId = String(formData.get("personId") ?? "");
     person = (await getBandMembers(band.id)).find((p) => p.id === personId);
@@ -76,7 +79,7 @@ export async function createSong(bandSlug: string, input: { title: string; notes
   const song = readSong(input);
   if (!song.ok) return song;
   const result = await attempt(async () => ({ song: await store.addSong(band.id, song) }));
-  if (result.ok) refresh();
+  if (result.ok) updateTag(TAGS.songs);
   return result;
 }
 
@@ -89,13 +92,14 @@ export async function updateSong(
   const song = readSong(input);
   if (!song.ok) return song;
   const result = await attempt(async () => ({ song: await store.updateSong(band.id, songId, song) }));
-  if (result.ok) refresh();
+  if (result.ok) updateTag(TAGS.songs);
   return result;
 }
 
 export async function archiveSong(bandSlug: string, songId: string) {
   const band = await requireBand(bandSlug);
   await store.archiveSong(band.id, songId);
+  updateTag(TAGS.songs);
   redirect("/");
 }
 
@@ -165,6 +169,7 @@ export async function finishUpload(
     size_bytes: size,
     duration_seconds: durationSeconds != null && Number.isFinite(durationSeconds) && durationSeconds > 0 ? durationSeconds : null,
   });
+  updateTag(TAGS.songs);
   return { ok: true, recordingId };
 }
 
@@ -176,6 +181,7 @@ export async function deleteRecording(bandSlug: string, recordingId: string) {
   if (!recording) redirect("/");
   if (!person || recording.uploaded_by !== person.id) throw new Error("Only the person who uploaded a recording can delete it");
   await store.deleteRecording(recording.id);
+  updateTag(TAGS.songs);
   await audioStorage.remove(recording.storage_path);
   redirect(`/songs/${recording.song_id}`);
 }
@@ -189,6 +195,8 @@ export async function markListened(bandSlug: string, recordingId: string, heardS
   const person = await getCurrentPerson(band);
   if (!person || !(await store.getRecording(band.id, recordingId))) return;
   await store.markListened(recordingId, person.id, heardSeconds);
+  // So "To listen" is right when going back to the band's page.
+  updateTag(TAGS.listens(person.id));
 }
 
 function readBody(body: string): Result<{ body: string }> {
@@ -212,7 +220,7 @@ export async function addComment(
   const timestamp = input.timestamp_seconds;
   if (timestamp != null && !(Number.isFinite(timestamp) && timestamp >= 0)) return { ok: false, error: "Invalid moment." };
 
-  return attempt(async () => ({
+  const result = await attempt(async () => ({
     comment: await store.addComment({
       recording_id: recordingId,
       author_id: person.id,
@@ -221,6 +229,16 @@ export async function addComment(
       timestamp_seconds: timestamp,
     }),
   }));
+  if (result.ok) commentCountsChanged();
+  return result;
+}
+
+/**
+ * Recordings show their number of comments. Refreshed in the background rather than
+ * with updateTag, which would re-render the recording page before the comment shows.
+ */
+function commentCountsChanged() {
+  revalidateTag(TAGS.songs, "max");
 }
 
 /** The comment, if it is on a recording of this band and written by the person using the app. */
@@ -247,5 +265,6 @@ export async function deleteComment(bandSlug: string, commentId: string): Promis
   const own = await ownComment(bandSlug, commentId);
   if (!own.ok) return own;
   await store.deleteComment(commentId);
+  commentCountsChanged();
   return { ok: true };
 }

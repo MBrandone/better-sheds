@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 import { PageLoader } from "@/components/PageLoader";
 import Link from "next/link";
-import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { store } from "@/lib/store";
 import { BAND_SLUG, getBand, getCurrentPerson } from "@/lib/band";
+import { readListenedRecordingIds, readSongWithRecordings } from "@/lib/reads";
 import { byNewest, RecordingRow } from "../../RecordingRow";
 import { SongHeader } from "./SongHeader";
 import { UploadButton } from "../../UploadButton";
@@ -24,18 +23,14 @@ export default function SongPage({ params }: PageProps<"/songs/[songId]">) {
 }
 
 async function Song({ params }: { params: PageProps<"/songs/[songId]">["params"] }) {
-  await connection();
   const { songId } = await params;
   const band = await getBand(BAND_SLUG);
-  const song = band && (await store.getSong(band.id, songId));
-  if (!band || !song || song.archived) notFound();
+  if (!band) notFound();
+  const [song, person] = await Promise.all([readSongWithRecordings(band.id, songId), getCurrentPerson(band)]);
+  if (!song) notFound();
 
-  const person = await getCurrentPerson(band);
-  const [songs, listened] = await Promise.all([
-    store.listSongs(band.id),
-    person ? store.listenedRecordingIds(person.id) : new Set<string>(),
-  ]);
-  const recordings = (songs.find((s) => s.id === song.id)?.recordings ?? []).sort(byNewest);
+  const listened = person ? await readListenedRecordingIds(person.id) : new Set<string>();
+  const recordings = song.recordings.toSorted(byNewest);
 
   return (
     <>

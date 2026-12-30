@@ -21,6 +21,7 @@ export function RecordingRow({
   return (
     <Link
       href={`/recordings/${r.id}`}
+      prefetch={true}
       className="flex min-h-14 items-center gap-3 rounded-xl bg-night-900 px-4 py-3 hover:bg-night-800"
     >
       <span

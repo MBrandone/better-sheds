@@ -140,6 +140,20 @@ export function createSupabaseStore(): Store {
       ) as Song | null;
     },
 
+    async getSongWithRecordings(bandId, songId) {
+      if (!isUuid(songId)) return null;
+      const row = check(
+        await db
+          .from("songs")
+          .select(`${SONG_COLUMNS}, recordings(${RECORDING_SELECT})`)
+          .eq("id", songId)
+          .eq("band_id", bandId)
+          .eq("archived", false)
+          .maybeSingle(),
+      ) as unknown as (Song & { recordings: RecordingWithRelations[] }) | null;
+      return row && { ...row, recordings: row.recordings.map(toSummary) };
+    },
+
     async addSong(bandId, { title, notes }) {
       const songs = await songsOf(bandId);
       checkTitle(songs, title);

@@ -4,8 +4,10 @@ import { PageLoader } from "@/components/PageLoader";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
-import { store } from "@/lib/store";
+import { store, type RecordingSummary } from "@/lib/store";
+import type { Band } from "@/lib/types";
 import { BAND_SLUG, getBand, getCurrentPerson } from "@/lib/band";
+import { readRecording } from "@/lib/reads";
 import { formatDate } from "@/lib/format";
 import { deleteRecording } from "../../actions";
 import { RecordingDiscussion } from "./RecordingDiscussion";
@@ -18,7 +20,7 @@ type Params = PageProps<"/recordings/[recordingId]">["params"];
 /** Read by both the page and its metadata, so it's fetched once per request. */
 const getRecording = cache(async (recordingId: string) => {
   const band = await getBand(BAND_SLUG);
-  const recording = band && (await store.getRecording(band.id, recordingId));
+  const recording = band && (await readRecording(band.id, recordingId));
   return band && recording ? { band, recording } : null;
 });
 
@@ -46,19 +48,18 @@ export default function RecordingPage({ params }: PageProps<"/recordings/[record
 }
 
 async function Recording({ params }: { params: Params }) {
-  await connection();
   const { recordingId } = await params;
   const found = await getRecording(recordingId);
   if (!found) notFound();
   const { band, recording } = found;
 
-  const [person, comments] = await Promise.all([getCurrentPerson(band), store.listComments(recording.id)]);
+  const person = await getCurrentPerson(band);
   const isUploader = person != null && recording.uploaded_by === person.id;
 
   return (
     <>
       <header className="flex flex-col gap-1">
-        <Link href={`/songs/${recording.song_id}`} className="w-fit text-sm text-night-400 hover:text-night-200">
+        <Link href={`/songs/${recording.song_id}`} prefetch={true} className="w-fit text-sm text-night-400 hover:text-night-200">
           ← All recordings
         </Link>
         <div className="flex items-start justify-between gap-3">
@@ -72,17 +73,36 @@ async function Recording({ params }: { params: Params }) {
         </p>
       </header>
 
-      <RecordingDiscussion
-        bandSlug={band.slug}
-        recordingId={recording.id}
-        audioUrl={`/recordings/${recording.id}/audio`}
-        title={recording.song_title}
-        subtitle={`${band.name} · ${formatDate(recording.recorded_on)}`}
-        currentPersonId={person?.id ?? null}
-        initialComments={comments}
-      />
+      <Suspense fallback={<div className="h-48 animate-pulse rounded-xl bg-night-900" />}>
+        <Discussion band={band} recording={recording} currentPersonId={person?.id ?? null} />
+      </Suspense>
 
       {isUploader && <DeleteRecordingButton action={deleteRecording.bind(null, band.slug, recording.id)} />}
     </>
+  );
+}
+
+/** Comments are read on every visit, never from a cache: they're what the band is discussing now. */
+async function Discussion({
+  band,
+  recording,
+  currentPersonId,
+}: {
+  band: Band;
+  recording: RecordingSummary;
+  currentPersonId: string | null;
+}) {
+  await connection();
+  const comments = await store.listComments(recording.id);
+  return (
+    <RecordingDiscussion
+      bandSlug={band.slug}
+      recordingId={recording.id}
+      audioUrl={`/recordings/${recording.id}/audio`}
+      title={recording.song_title}
+      subtitle={`${band.name} · ${formatDate(recording.recorded_on)}`}
+      currentPersonId={currentPersonId}
+      initialComments={comments}
+    />
   );
 }
