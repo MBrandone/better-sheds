@@ -59,13 +59,6 @@ export async function chooseIdentity(bandSlug: string, formData: FormData) {
   jar.set(personCookieName(band.slug), person.id, { ...cookieOptions, path: "/" });
 }
 
-export async function forgetIdentity(bandSlug: string) {
-  const band = await requireBand(bandSlug);
-  const jar = await cookies();
-  jar.delete({ name: personCookieName(band.slug), path: "/" });
-  jar.delete({ name: personCookieName(band.slug), path: `/${band.slug}` });
-}
-
 // ---------------------------------------------------------------------------
 // Songs
 // ---------------------------------------------------------------------------
