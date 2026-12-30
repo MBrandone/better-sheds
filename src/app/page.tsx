@@ -6,7 +6,8 @@ import { notFound } from "next/navigation";
 import { store } from "@/lib/store";
 import { BAND_SLUG, getBand, getCurrentPerson } from "@/lib/band";
 import { formatDate } from "@/lib/format";
-import { byNewest, RecordingRow } from "./RecordingRow";
+import { byNewest } from "./RecordingRow";
+import { ToListen } from "./ToListen";
 import { NewSongForm } from "./NewSongForm";
 import { UploadButton } from "./UploadButton";
 import { songOptions } from "./songOptions";
@@ -60,13 +61,7 @@ async function Home() {
           {toListen.length === 0 ? (
             <p className="text-sm text-night-500">You&apos;re all caught up.</p>
           ) : (
-            <ul className="flex flex-col gap-2">
-              {toListen.map((r) => (
-                <li key={r.id}>
-                  <RecordingRow recording={r} listened={false} showSong />
-                </li>
-              ))}
-            </ul>
+            <ToListen recordings={toListen} />
           )}
         </section>
       )}

@@ -17,6 +17,11 @@ export function formatDate(isoDate: string): string {
   });
 }
 
+/** "2026-12-18" -> "Dec 18", for tight spaces (a calendar date, so no time zone shift) */
+export function formatShortDate(isoDate: string): string {
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+}
+
 /** When a comment was posted: "just now", "5 min ago", "3 h ago", "yesterday", then "Dec 18". */
 export function formatPostedAt(iso: string, now: number): string {
   const minutes = Math.floor((now - Date.parse(iso)) / 60_000);
