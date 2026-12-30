@@ -107,33 +107,32 @@ export function UploadForm({ bandSlug, songs, fixedSong, onCancel, onBusyChange 
         />
       )}
 
-      <div className="flex flex-wrap gap-4">
-        <label className="flex flex-col gap-1 text-sm text-night-300">
-          Rehearsal date
-          <input
-            type="date"
-            required
-            value={recordedOn}
-            max={today()}
-            disabled={busy}
-            onChange={(e) => setRecordedOn(e.target.value)}
-            className={`${inputClass} w-fit`}
-          />
-        </label>
-        <label className="flex min-w-48 flex-1 flex-col gap-1 text-sm text-night-300">
-          <span>
-            Label <span className="text-xs text-night-500">optional</span>
-          </span>
-          <input
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-            maxLength={80}
-            disabled={busy}
-            placeholder="e.g. new intro, slower"
-            className={inputClass}
-          />
-        </label>
-      </div>
+      <label className="flex flex-col gap-1 text-sm text-night-300">
+        Rehearsal date
+        {/* iOS gives date inputs a fixed width and centred text: stretch them and align left like the others. */}
+        <input
+          type="date"
+          required
+          value={recordedOn}
+          max={today()}
+          disabled={busy}
+          onChange={(e) => setRecordedOn(e.target.value)}
+          className={`${inputClass} min-h-11 min-w-0 appearance-none [&::-webkit-date-and-time-value]:text-left`}
+        />
+      </label>
+      <label className="flex flex-col gap-1 text-sm text-night-300">
+        <span>
+          Label <span className="text-xs text-night-500">optional</span>
+        </span>
+        <input
+          value={label}
+          onChange={(e) => setLabel(e.target.value)}
+          maxLength={80}
+          disabled={busy}
+          placeholder="e.g. new intro, slower"
+          className={inputClass}
+        />
+      </label>
 
       {state.step === "uploading" && (
         <div className="flex flex-col gap-1">

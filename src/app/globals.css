@@ -67,6 +67,16 @@ body {
   }
 }
 
+/* iOS zooms the page in on a text field smaller than 16px when it gets focus. On touch
+   screens, keep fields at 16px or more. Unlayered, so it wins over text-sm utilities. */
+@media (pointer: coarse) {
+  input:not([type="file"], [type="checkbox"], [type="radio"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+
 /* Comment markers on the waveform (wavesurfer renders into a shadow DOM) */
 ::part(region) {
   cursor: pointer;

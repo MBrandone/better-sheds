@@ -235,7 +235,10 @@ export function RecordingReview({ audioUrl, title, subtitle, comments, onListene
               −10
             </button>
             <button type="button" onClick={() => wsRef.current?.playPause()} disabled={!ready} className="h-14 w-14 rounded-full bg-brand-gradient text-lg font-bold text-white disabled:opacity-40" aria-label={playing ? "Pause" : "Play"}>
-              {playing ? "❚❚" : "▶"}
+              {/* Drawn, not "▶": iOS shows that character as an emoji. */}
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="mx-auto h-6 w-6">
+                {playing ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />}
+              </svg>
             </button>
             <button type="button" onClick={() => skip(SKIP_SECONDS)} disabled={!ready} className="h-11 w-11 rounded-full bg-night-800 text-sm text-night-200 disabled:opacity-40" aria-label="Forward 10 seconds">
               +10

@@ -45,8 +45,17 @@ async function CurrentPerson() {
 
   const members = await getBandMembers(band.id);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-night-950/95 px-6 py-8" role="dialog" aria-modal="true" aria-labelledby="who-are-you">
-      <IdentityPicker bandName={band.name} members={members} action={chooseIdentity.bind(null, band.slug)} />
+    // Fixed, so the body's safe-area padding doesn't apply: clear the Dynamic Island and home bar here.
+    // my-auto rather than items-center, so a picker taller than the screen scrolls instead of losing its top.
+    <div
+      className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto bg-night-950/95 px-6 pt-[calc(env(safe-area-inset-top)+3rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="who-are-you"
+    >
+      <div className="my-auto flex w-full justify-center">
+        <IdentityPicker bandName={band.name} members={members} action={chooseIdentity.bind(null, band.slug)} />
+      </div>
     </div>
   );
 }
